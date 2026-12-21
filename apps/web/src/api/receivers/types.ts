@@ -1,7 +1,6 @@
 export interface ReceiverDto {
     id: number;
     name: string;
-    isPlaceholder: boolean;
     createdAt: string;
     updatedAt: string;
 }

@@ -1,3 +1,5 @@
+import type { TransferFileResponse } from '../../files/interfaces/transfer-file-response.interface';
+
 export interface AviaTransferCargoDataResponse {
     cargoSpaces: number;
     volume: number;
@@ -7,14 +9,12 @@ export interface AviaTransferCargoDataResponse {
 export interface AviaTransferReceiverResponse {
     id: number;
     name: string;
-    isPlaceholder: boolean;
 }
 
 export interface AviaTransferTransporterResponse {
     id: number;
     name: string;
     type: 'Avia';
-    isPlaceholder: boolean;
 }
 
 export interface AviaTransferResponse {
@@ -28,6 +28,7 @@ export interface AviaTransferResponse {
     legacyReceiver: string | null;
     transporter: AviaTransferTransporterResponse;
     receivers: AviaTransferReceiverResponse[];
+    files: TransferFileResponse[];
 }
 
 export interface PaginationMeta {

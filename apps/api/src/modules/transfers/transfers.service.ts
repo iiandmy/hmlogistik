@@ -61,7 +61,6 @@ export class TransfersService {
                 id: Number(row.transporterRecord.id),
                 name: row.transporterRecord.name,
                 type: 'Rail',
-                isPlaceholder: row.transporterRecord.isPlaceholder,
                 paymentDelayDays: row.transporterRecord.paymentDelayDays ?? 0,
                 paymentDelayExceptions: row.transporterRecord.delayRules.map(rule => ({
                     receiverId: Number(rule.receiver.id),
@@ -72,7 +71,6 @@ export class TransfersService {
             receivers: row.receiverLinks.map(link => ({
                 id: Number(link.receiver.id),
                 name: link.receiver.name,
-                isPlaceholder: link.receiver.isPlaceholder,
             })),
             container: row.container,
             price: Number(row.price),
@@ -339,7 +337,7 @@ export class TransfersService {
             throw new BadRequestException(validationError);
         }
 
-        const existingFilesCount = await this.filesService.countFilesByEntity(id);
+        const existingFilesCount = await this.filesService.countFilesByEntity('transfer', id);
         const resultingFilesCount = existingFilesCount - removedFileIds.length + files.length;
         if (resultingFilesCount > 10) {
             throw new BadRequestException('A transfer can include at most 10 files.');

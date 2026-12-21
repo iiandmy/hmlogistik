@@ -5,6 +5,7 @@ import type {
     GetAviaTransfersResponse,
     UpdateAviaTransferInput,
 } from '../types';
+import { getResponseErrorMessage } from '~utils/lib/get-response-error-message';
 import { apiFetch } from '../../http';
 import { AVIA_TRANSFERS_ENDPOINT, DEFAULT_AVIA_TRANSFERS_QUERY } from './constants';
 import { AviaTransferNotFoundError } from './errors';
@@ -27,7 +28,7 @@ export const aviaTransfersApi = {
         const response = await apiFetch(`${AVIA_TRANSFERS_ENDPOINT}?${searchParams.toString()}`);
 
         if (!response.ok) {
-            throw new Error('Не удалось загрузить авиаперевозки');
+            throw new Error(await getResponseErrorMessage(response, 'Не удалось загрузить авиаперевозки'));
         }
 
         return response.json() as Promise<GetAviaTransfersResponse>;
@@ -41,33 +42,40 @@ export const aviaTransfersApi = {
         }
 
         if (!response.ok) {
-            throw new Error('Не удалось загрузить авиаперевозку');
+            throw new Error(await getResponseErrorMessage(response, 'Не удалось загрузить авиаперевозку'));
         }
 
         return response.json() as Promise<GetAviaTransferByIdResponse>;
     },
 
     async create(input: CreateAviaTransferInput): Promise<void> {
+        const formData = new FormData();
+        formData.append('payload', JSON.stringify(input.payload));
+        for (const file of input.files) {
+            formData.append('files', file);
+        }
+
         const response = await apiFetch(AVIA_TRANSFERS_ENDPOINT, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(input.payload),
+            body: formData,
         });
 
         if (!response.ok) {
-            throw new Error('Не удалось создать авиаперевозку');
+            throw new Error(await getResponseErrorMessage(response, 'Не удалось создать авиаперевозку'));
         }
     },
 
     async update(id: string, input: UpdateAviaTransferInput): Promise<void> {
+        const formData = new FormData();
+        formData.append('payload', JSON.stringify(input.payload));
+        for (const file of input.files) {
+            formData.append('files', file);
+        }
+        formData.append('removedFileIds', JSON.stringify(input.removedFileIds));
+
         const response = await apiFetch(`${AVIA_TRANSFERS_ENDPOINT}/${id}`, {
             method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(input.payload),
+            body: formData,
         });
 
         if (response.status === 404) {
@@ -75,7 +83,7 @@ export const aviaTransfersApi = {
         }
 
         if (!response.ok) {
-            throw new Error('Не удалось обновить авиаперевозку');
+            throw new Error(await getResponseErrorMessage(response, 'Не удалось обновить авиаперевозку'));
         }
     },
 };

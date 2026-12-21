@@ -1,4 +1,5 @@
 import type { Prisma, TransporterType } from '@hmlogistik/database';
+import type { UploadedFile } from '../files/interfaces/transfer-file-response.interface';
 import type { CreateAviaTransferDto } from './dto/create-avia-transfer.dto';
 import type { QueryAviaTransfersDto } from './dto/query-avia-transfers.dto';
 import type { UpdateAviaTransferDto } from './dto/update-avia-transfer.dto';
@@ -9,6 +10,7 @@ import type {
 import { TransporterType as TransporterTypeEnum } from '@hmlogistik/database';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../providers/prisma/prisma.service';
+import { FilesService } from '../files/files.service';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 10;
@@ -32,7 +34,10 @@ type AviaTransferRow = Prisma.AviaTransferGetPayload<{
 
 @Injectable()
 export class AviaTransfersService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly filesService: FilesService,
+    ) {}
 
     private normalizeLegacyValue(value: string | null): string | null {
         const trimmed = value?.trim() ?? '';
@@ -61,13 +66,12 @@ export class AviaTransfersService {
                 id: Number(row.transporterRecord.id),
                 name: row.transporterRecord.name,
                 type: 'Avia',
-                isPlaceholder: row.transporterRecord.isPlaceholder,
             },
             receivers: row.receiverLinks.map(link => ({
                 id: Number(link.receiver.id),
                 name: link.receiver.name,
-                isPlaceholder: link.receiver.isPlaceholder,
             })),
+            files: [],
         };
     }
 
@@ -169,14 +173,22 @@ export class AviaTransfersService {
             throw new NotFoundException('Avia transfer not found');
         }
 
-        return this.mapRowToResponse(row);
+        const files = await this.filesService.getFilesByEntity('avia-transfer', id);
+        const response = this.mapRowToResponse(row);
+        response.files = files;
+        return response;
     }
 
-    async create(dto: CreateAviaTransferDto): Promise<void> {
+    async create(dto: CreateAviaTransferDto, files: UploadedFile[]): Promise<void> {
+        const validationError = this.filesService.validateFiles(files);
+        if (validationError) {
+            throw new BadRequestException(validationError);
+        }
+
         await this.ensureTransporter(dto.transporterId, TransporterTypeEnum.Avia);
         await this.ensureReceivers(dto.receiverIds);
 
-        await this.prisma.aviaTransfer.create({
+        const created = await this.prisma.aviaTransfer.create({
             data: {
                 departedAt: dto.departedAt ? new Date(dto.departedAt) : null,
                 invoiceNumber: dto.invoiceNumber?.trim() || null,
@@ -194,10 +206,28 @@ export class AviaTransfersService {
                     },
                 },
             },
+            select: { id: true },
         });
+
+        const aviaTransferId = Number(created.id);
+
+        try {
+            await this.filesService.uploadFiles('avia-transfer', aviaTransferId, files);
+        }
+        catch (error) {
+            await this.prisma.aviaTransfer
+                .delete({ where: { id: created.id } })
+                .catch(() => {});
+            throw error;
+        }
     }
 
-    async update(id: number, dto: UpdateAviaTransferDto): Promise<void> {
+    async update(
+        id: number,
+        dto: UpdateAviaTransferDto,
+        files: UploadedFile[],
+        removedFileIds: number[],
+    ): Promise<void> {
         const existing = await this.prisma.aviaTransfer.findUnique({
             where: { id },
             select: { id: true },
@@ -205,6 +235,17 @@ export class AviaTransfersService {
 
         if (!existing) {
             throw new NotFoundException('Avia transfer not found');
+        }
+
+        const validationError = this.filesService.validateFiles(files);
+        if (validationError) {
+            throw new BadRequestException(validationError);
+        }
+
+        const existingFilesCount = await this.filesService.countFilesByEntity('avia-transfer', id);
+        const resultingFilesCount = existingFilesCount - removedFileIds.length + files.length;
+        if (resultingFilesCount > 10) {
+            throw new BadRequestException('A transfer can include at most 10 files.');
         }
 
         if (dto.transporterId !== undefined) {
@@ -256,5 +297,13 @@ export class AviaTransfersService {
                 });
             }
         });
+
+        if (removedFileIds.length > 0) {
+            await this.filesService.deleteFilesByIds('avia-transfer', id, removedFileIds);
+        }
+
+        if (files.length > 0) {
+            await this.filesService.uploadFiles('avia-transfer', id, files);
+        }
     }
 }

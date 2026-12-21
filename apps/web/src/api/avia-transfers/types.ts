@@ -1,3 +1,4 @@
+import type { AviaTransferFile } from '@hmlogistik/database';
 import type { Dayjs } from 'dayjs';
 
 export interface AviaCargoData {
@@ -6,17 +7,22 @@ export interface AviaCargoData {
     cargoSpaces: number;
 }
 
+export type AviaTransferFileDto = Omit<AviaTransferFile, 'id' | 'aviaTransferId' | 'sizeBytes' | 'createdAt' | 'aviaTransfer'> & {
+    id: number;
+    sizeBytes: number;
+    createdAt: string;
+    downloadUrl: string;
+};
+
 export interface AviaTransferReceiverDto {
     id: number;
     name: string;
-    isPlaceholder: boolean;
 }
 
 export interface AviaTransferTransporterDto {
     id: number;
     name: string;
     type: 'Avia';
-    isPlaceholder: boolean;
 }
 
 export interface AviaTransferDto {
@@ -30,6 +36,7 @@ export interface AviaTransferDto {
     legacyReceiver: string | null;
     transporter: AviaTransferTransporterDto;
     receivers: AviaTransferReceiverDto[];
+    files: AviaTransferFileDto[];
 }
 
 export interface AviaTransferFormValues {
@@ -81,10 +88,13 @@ export interface CreateAviaTransferPayload {
 
 export interface CreateAviaTransferInput {
     payload: CreateAviaTransferPayload;
+    files: File[];
 }
 
 export interface UpdateAviaTransferPayload extends Partial<CreateAviaTransferPayload> {}
 
 export interface UpdateAviaTransferInput {
     payload: UpdateAviaTransferPayload;
+    files: File[];
+    removedFileIds: number[];
 }

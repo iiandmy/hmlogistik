@@ -1,20 +1,26 @@
-import type { AviaTransferDto, AviaTransferFormValues, CreateAviaTransferPayload } from '../types';
+import type { AviaTransferDto, AviaTransferFileDto, AviaTransferFormValues, CreateAviaTransferPayload } from '../types';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ru';
 
 dayjs.locale('ru');
 
-export const mapAviaTransferDtoToForm = (dto: AviaTransferDto): AviaTransferFormValues => ({
-    id: dto.id,
-    departedAt: dto.departedAt ? dayjs(dto.departedAt) : null,
-    invoiceNumber: dto.invoiceNumber ?? '',
-    cargoData: {
-        ...dto.cargoData,
+export const mapAviaTransferDtoToForm = (dto: AviaTransferDto): {
+    transfer: AviaTransferFormValues;
+    files: AviaTransferFileDto[];
+} => ({
+    transfer: {
+        id: dto.id,
+        departedAt: dto.departedAt ? dayjs(dto.departedAt) : null,
+        invoiceNumber: dto.invoiceNumber ?? '',
+        cargoData: {
+            ...dto.cargoData,
+        },
+        usdRate: dto.usdRate,
+        cnyRate: dto.cnyRate,
+        transporterId: dto.transporter.id,
+        receiverIds: dto.receivers.map(receiver => receiver.id),
     },
-    usdRate: dto.usdRate,
-    cnyRate: dto.cnyRate,
-    transporterId: dto.transporter.id,
-    receiverIds: dto.receivers.map(receiver => receiver.id),
+    files: dto.files ?? [],
 });
 
 export const mapAviaTransferDtoToDatasource = (dto: AviaTransferDto): AviaTransferDto & {

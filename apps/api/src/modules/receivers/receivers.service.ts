@@ -4,7 +4,6 @@ import type { QueryReceiversDto } from './dto/query-receivers.dto';
 import type { UpdateReceiverDto } from './dto/update-receiver.dto';
 import type { ReceiverResponse, ReceiversListResponse } from './interfaces/receiver-response.interface';
 import {
-    BadRequestException,
     Injectable,
     NotFoundException,
 } from '@nestjs/common';
@@ -17,14 +16,12 @@ export class ReceiversService {
     private mapRowToResponse(row: {
         id: bigint;
         name: string;
-        isPlaceholder: boolean;
         createdAt: Date;
         updatedAt: Date;
     }): ReceiverResponse {
         return {
             id: Number(row.id),
             name: row.name,
-            isPlaceholder: row.isPlaceholder,
             createdAt: row.createdAt.toISOString(),
             updatedAt: row.updatedAt.toISOString(),
         };
@@ -40,10 +37,7 @@ export class ReceiversService {
 
         const rows = await this.prisma.receiver.findMany({
             where,
-            orderBy: [
-                { isPlaceholder: 'asc' },
-                { name: 'asc' },
-            ],
+            orderBy: { name: 'asc' },
         });
 
         return {
@@ -78,10 +72,6 @@ export class ReceiversService {
 
         if (!existing) {
             throw new NotFoundException('Receiver not found');
-        }
-
-        if (existing.isPlaceholder) {
-            throw new BadRequestException('Placeholder receiver cannot be edited');
         }
 
         const updateData: Prisma.ReceiverUpdateInput = {};

@@ -9,6 +9,7 @@ export { mapAviaTransferDtoToDatasource, mapAviaTransferDtoToForm, mapAviaTransf
 export type {
     AviaCargoData,
     AviaTransferDto,
+    AviaTransferFileDto,
     AviaTransferFormValues,
     AviaTransfersPagination,
     CreateAviaTransferInput,

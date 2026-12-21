@@ -3,7 +3,7 @@ import type {
     UploadedFile,
 } from './interfaces/transfer-file-response.interface';
 import { randomUUID } from 'node:crypto';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { MinioService } from '../../providers/minio/minio.service';
 import { PrismaService } from '../../providers/prisma/prisma.service';
 
@@ -17,6 +17,17 @@ const ALLOWED_MIME_TYPES = new Set([
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 ]);
+
+type FileEntityType = 'transfer' | 'avia-transfer';
+
+interface StoredFileRow {
+    id: bigint;
+    storagePath: string;
+    originalName: string;
+    mimeType: string;
+    sizeBytes: bigint;
+    createdAt: Date;
+}
 
 @Injectable()
 export class FilesService {
@@ -42,6 +53,14 @@ export class FilesService {
         return null;
     }
 
+    private assertEntityType(entityType: string): FileEntityType {
+        if (entityType === 'transfer' || entityType === 'avia-transfer') {
+            return entityType;
+        }
+
+        throw new BadRequestException('Unsupported file entity type');
+    }
+
     private buildStoragePath(
         entityType: string,
         entityId: number,
@@ -60,9 +79,9 @@ export class FilesService {
             return;
         }
 
+        const resolvedType = this.assertEntityType(entityType);
         const uploadedPaths: string[] = [];
         const metadataRows: Array<{
-            transferId: bigint;
             storagePath: string;
             originalName: string;
             mimeType: string;
@@ -72,14 +91,13 @@ export class FilesService {
         try {
             for (const file of files) {
                 const storagePath = this.buildStoragePath(
-                    entityType,
+                    resolvedType,
                     entityId,
                     file.originalName,
                 );
                 await this.minio.upload(file.buffer, storagePath, file.mimeType);
                 uploadedPaths.push(storagePath);
                 metadataRows.push({
-                    transferId: BigInt(entityId),
                     storagePath,
                     originalName: file.originalName,
                     mimeType: file.mimeType,
@@ -87,10 +105,24 @@ export class FilesService {
                 });
             }
 
-            await this.prisma.transferFile.createMany({ data: metadataRows });
+            if (resolvedType === 'avia-transfer') {
+                await this.prisma.aviaTransferFile.createMany({
+                    data: metadataRows.map(row => ({
+                        ...row,
+                        aviaTransferId: BigInt(entityId),
+                    })),
+                });
+            }
+            else {
+                await this.prisma.transferFile.createMany({
+                    data: metadataRows.map(row => ({
+                        ...row,
+                        transferId: BigInt(entityId),
+                    })),
+                });
+            }
         }
         catch (error) {
-            // Cleanup uploaded files on failure
             if (uploadedPaths.length > 0) {
                 await this.minio.deleteMultiple(uploadedPaths).catch(() => {});
             }
@@ -102,10 +134,16 @@ export class FilesService {
         entityType: string,
         entityId: number,
     ): Promise<TransferFileResponse[]> {
-        const rows = await this.prisma.transferFile.findMany({
-            where: { transferId: BigInt(entityId) },
-            orderBy: { createdAt: 'desc' },
-        });
+        const resolvedType = this.assertEntityType(entityType);
+        const rows: StoredFileRow[] = resolvedType === 'avia-transfer'
+            ? await this.prisma.aviaTransferFile.findMany({
+                    where: { aviaTransferId: BigInt(entityId) },
+                    orderBy: { createdAt: 'desc' },
+                })
+            : await this.prisma.transferFile.findMany({
+                    where: { transferId: BigInt(entityId) },
+                    orderBy: { createdAt: 'desc' },
+                });
 
         const response: TransferFileResponse[] = [];
 
@@ -137,13 +175,23 @@ export class FilesService {
             return;
         }
 
-        const rows = await this.prisma.transferFile.findMany({
-            where: {
-                id: { in: fileIds.map(id => BigInt(id)) },
-                transferId: BigInt(entityId),
-            },
-            select: { id: true, storagePath: true },
-        });
+        const resolvedType = this.assertEntityType(entityType);
+        const ids = fileIds.map(id => BigInt(id));
+        const rows = resolvedType === 'avia-transfer'
+            ? await this.prisma.aviaTransferFile.findMany({
+                    where: {
+                        id: { in: ids },
+                        aviaTransferId: BigInt(entityId),
+                    },
+                    select: { id: true, storagePath: true },
+                })
+            : await this.prisma.transferFile.findMany({
+                    where: {
+                        id: { in: ids },
+                        transferId: BigInt(entityId),
+                    },
+                    select: { id: true, storagePath: true },
+                });
 
         if (rows.length !== fileIds.length) {
             throw new NotFoundException(
@@ -155,14 +203,31 @@ export class FilesService {
 
         await this.minio.deleteMultiple(storagePaths);
 
-        await this.prisma.transferFile.deleteMany({
-            where: {
-                id: { in: rows.map(row => row.id) },
-            },
-        });
+        if (resolvedType === 'avia-transfer') {
+            await this.prisma.aviaTransferFile.deleteMany({
+                where: {
+                    id: { in: rows.map(row => row.id) },
+                },
+            });
+        }
+        else {
+            await this.prisma.transferFile.deleteMany({
+                where: {
+                    id: { in: rows.map(row => row.id) },
+                },
+            });
+        }
     }
 
-    async countFilesByEntity(entityId: number): Promise<number> {
+    async countFilesByEntity(entityType: string, entityId: number): Promise<number> {
+        const resolvedType = this.assertEntityType(entityType);
+
+        if (resolvedType === 'avia-transfer') {
+            return this.prisma.aviaTransferFile.count({
+                where: { aviaTransferId: BigInt(entityId) },
+            });
+        }
+
         return this.prisma.transferFile.count({
             where: { transferId: BigInt(entityId) },
         });

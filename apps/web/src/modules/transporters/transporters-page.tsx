@@ -1,11 +1,10 @@
 import type { FC } from 'react';
 import type { CreateTransporterPayload, TransporterDto, TransporterType } from '~api/transporters';
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
-import { App, Button, Flex, Form, Input, InputNumber, Modal, Select, Space, Table, Tag, Tooltip, Typography } from 'antd';
+import { App, Button, Flex, Form, Input, InputNumber, Modal, Select, Table, Tag, Tooltip, Typography } from 'antd';
 import { useState } from 'react';
 import { useReceiversList } from '~api/receivers';
 import {
-
     useCreateTransporter,
     useTransportersList,
     useUpdateTransporter,
@@ -34,7 +33,6 @@ export const TransportersPage: FC = () => {
     const { data: receiversData } = useReceiversList();
 
     const receiverOptions = (receiversData?.items ?? [])
-        .filter(receiver => !receiver.isPlaceholder)
         .map(receiver => ({
             value: receiver.id,
             label: receiver.name,
@@ -113,13 +111,8 @@ export const TransportersPage: FC = () => {
                 columns={[
                     {
                         title: 'Название',
+                        dataIndex: 'name',
                         key: 'name',
-                        render: (_, record) => (
-                            <Space>
-                                <span>{record.name}</span>
-                                {record.isPlaceholder && <Tag color="gold">Placeholder</Tag>}
-                            </Space>
-                        ),
                     },
                     {
                         title: 'Тип',
@@ -156,7 +149,6 @@ export const TransportersPage: FC = () => {
                         width: 120,
                         render: (_, record) => (
                             <Button
-                                disabled={record.isPlaceholder}
                                 onClick={() => {
                                     setEditing(record);
                                     editForm.setFieldsValue({

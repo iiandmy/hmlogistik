@@ -40,14 +40,11 @@ export const TransporterColumn: FC<Props> = ({ record }) => {
         </Flex>
     );
 
-    const isLegacy = !!transporter?.isPlaceholder && !!record.legacyTransporter;
-    const transporterLabel = isLegacy
-        ? record.legacyTransporter
-        : (transporter?.name ?? record.legacyTransporter ?? '—');
+    const transporterLabel = transporter?.name ?? '—';
 
     return (
         <Flex align="center" gap={4}>
-            <Tag color={isLegacy ? 'red' : undefined}>
+            <Tag>
                 {transporterLabel}
             </Tag>
             <Tooltip title={tooltipContent}>

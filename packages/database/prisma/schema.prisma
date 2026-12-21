@@ -66,6 +66,7 @@ model AviaTransfer {
   transporterId     BigInt               @map("transporter_id")
   transporterRecord Transporter          @relation(fields: [transporterId], references: [id])
   receiverLinks     AviaTransferReceiver[]
+  files             AviaTransferFile[]
 
   @@index([transporterId])
   @@index([departedAt(sort: Desc)])
@@ -73,10 +74,24 @@ model AviaTransfer {
   @@map("avia_transfers")
 }
 
+model AviaTransferFile {
+  id             BigInt   @id @default(autoincrement())
+  aviaTransferId BigInt   @map("avia_transfer_id")
+  storagePath    String   @map("storage_path")
+  originalName   String   @map("original_name")
+  mimeType       String   @map("mime_type")
+  sizeBytes      BigInt   @map("size_bytes")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  aviaTransfer AviaTransfer @relation(fields: [aviaTransferId], references: [id], onDelete: Cascade)
+
+  @@index([aviaTransferId])
+  @@map("avia_transfer_files")
+}
+
 model Receiver {
   id            BigInt                  @id @default(autoincrement())
   name          String
-  isPlaceholder Boolean                 @default(false) @map("is_placeholder")
   createdAt     DateTime                @default(now()) @map("created_at") @db.Timestamptz()
   updatedAt     DateTime                @updatedAt @map("updated_at") @db.Timestamptz()
   transfers     TransferReceiver[]
@@ -93,7 +108,6 @@ model Transporter {
   id               BigInt                 @id @default(autoincrement())
   name             String
   type             TransporterType
-  isPlaceholder    Boolean                @default(false) @map("is_placeholder")
   paymentDelayDays Int?                   @map("payment_delay_days")
   createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz()
   updatedAt        DateTime               @updatedAt @map("updated_at") @db.Timestamptz()

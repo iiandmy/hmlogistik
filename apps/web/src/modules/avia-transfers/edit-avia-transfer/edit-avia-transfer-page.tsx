@@ -1,9 +1,10 @@
+import type { UploadFile } from 'antd';
 import type { FC } from 'react';
 import type { AviaTransferFormValues } from '~api/avia-transfers';
 import { LeftOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { App, Button, Card, Empty, Flex, Form, Skeleton, Tooltip, Typography } from 'antd';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { mapAviaTransferFormToPayload, useUpdateAviaTransfer } from '~api/avia-transfers';
 import { useReceiversList } from '~api/receivers';
 import { useTransportersList } from '~api/transporters';
@@ -19,13 +20,14 @@ export const EditAviaTransferPage: FC = () => {
 
     const {
         transfer,
-        legacyTransporterName,
-        legacyReceiverName,
+        files: transferFiles,
         isLoading,
         isError,
     } = useAviaTransfer(id);
     const [error, setError] = useState<string | null>(null);
     const [isDirty, setIsDirty] = useState(false);
+    const [newFiles, setNewFiles] = useState<UploadFile[]>([]);
+    const [removedFileIds, setRemovedFileIds] = useState<number[]>([]);
     const { data: transportersData } = useTransportersList({ type: 'Avia' });
     const { data: receiversData } = useReceiversList();
 
@@ -49,14 +51,45 @@ export const EditAviaTransferPage: FC = () => {
         },
     );
 
+    const existingFileList = useMemo(() => transferFiles
+        .filter(file => !removedFileIds.includes(file.id))
+        .map((file): UploadFile => ({
+            uid: `existing-${file.id}`,
+            name: file.originalName,
+            status: 'done',
+            url: file.downloadUrl,
+            type: file.mimeType,
+            size: file.sizeBytes,
+        })), [removedFileIds, transferFiles]);
+
+    const fileList = useMemo(() => [...existingFileList, ...newFiles], [existingFileList, newFiles]);
+
+    const onFileRemove = (file: UploadFile): void => {
+        if (file.uid.startsWith('existing-')) {
+            const fileId = Number(file.uid.replace('existing-', ''));
+            if (Number.isFinite(fileId) && fileId > 0) {
+                setRemovedFileIds(prevIds => (prevIds.includes(fileId) ? prevIds : [...prevIds, fileId]));
+            }
+        }
+    };
+
+    const onFileListChange = (nextFileList: UploadFile[]): void => {
+        setNewFiles(nextFileList.filter(file => !file.uid.startsWith('existing-')));
+    };
+
     const onEditTransfer = (values: AviaTransferFormValues): void => {
         setError(null);
+        const files = newFiles.flatMap(file => (file.originFileObj ? [file.originFileObj as File] : []));
+
         mutate({
             payload: mapAviaTransferFormToPayload(values),
+            files,
+            removedFileIds,
         });
     };
 
     const hasErrors = Object.values(transferForm.getFieldsError()).some(field => field.errors.length > 0);
+    const hasChanges = isDirty || newFiles.length > 0 || removedFileIds.length > 0;
 
     return (
         <Flex vertical>
@@ -91,19 +124,20 @@ export const EditAviaTransferPage: FC = () => {
                         initialValues={transfer}
                         onFinish={onEditTransfer}
                         error={error}
-                        legacyTransporterName={legacyTransporterName}
-                        legacyReceiverName={legacyReceiverName}
                         onValuesChange={() => setIsDirty(true)}
+                        fileList={fileList}
+                        onFileListChange={onFileListChange}
+                        onFileRemove={onFileRemove}
                         transporters={transportersData?.items ?? []}
                         receivers={receiversData?.items ?? []}
                     />
                     <Flex gap={8}>
                         <Tooltip
                             title={hasErrors ? 'Исправьте ошибки в форме' : 'Внесите изменение, чтобы сохранить'}
-                            trigger={isDirty && !hasErrors ? [] : ['hover']}
+                            trigger={hasChanges && !hasErrors ? [] : ['hover']}
                         >
                             <Button
-                                disabled={!isDirty || hasErrors}
+                                disabled={!hasChanges || hasErrors}
                                 loading={isPending}
                                 type="primary"
                                 onClick={() => transferForm.submit()}

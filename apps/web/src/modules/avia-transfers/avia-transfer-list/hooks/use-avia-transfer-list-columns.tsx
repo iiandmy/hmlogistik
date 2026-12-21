@@ -35,11 +35,10 @@ export const useAviaTransferListColumns = (): ColumnsType<AviaTransferDto> => us
             const transporter = typeof record.transporter === 'object' && record.transporter !== null
                 ? record.transporter
                 : null;
-            const isLegacy = !!transporter?.isPlaceholder && !!record.legacyTransporter;
 
             return (
-                <Tag color={isLegacy ? 'red' : undefined}>
-                    {isLegacy ? record.legacyTransporter : (transporter?.name ?? record.legacyTransporter ?? '—')}
+                <Tag>
+                    {transporter?.name ?? '—'}
                 </Tag>
             );
         },
@@ -50,13 +49,6 @@ export const useAviaTransferListColumns = (): ColumnsType<AviaTransferDto> => us
         key: 'receivers',
         render: (_, record): JSX.Element => {
             const receivers = Array.isArray(record.receivers) ? record.receivers : [];
-            const hasOnlyPlaceholder = receivers.length === 1
-                && receivers[0]?.isPlaceholder
-                && !!record.legacyReceiver;
-
-            if (hasOnlyPlaceholder) {
-                return <Tag color="red">{record.legacyReceiver}</Tag>;
-            }
 
             return (
                 <Flex gap={4} wrap>
