@@ -6,6 +6,7 @@ import type {
     UpdateTransferInput,
 } from '../types';
 import { getResponseErrorMessage } from '~utils/lib/get-response-error-message';
+import { apiFetch } from '../../http';
 import { TRANSFERS_ENDPOINT } from './constants';
 import { TransferNotFoundError } from './errors';
 
@@ -28,7 +29,7 @@ export const transfersApi = {
             q: query.q ?? '',
         });
 
-        const response = await fetch(`${TRANSFERS_ENDPOINT}?${searchParams.toString()}`);
+        const response = await apiFetch(`${TRANSFERS_ENDPOINT}?${searchParams.toString()}`);
 
         if (!response.ok) {
             throw new Error(await getResponseErrorMessage(response, 'Не удалось загрузить отправки'));
@@ -38,7 +39,7 @@ export const transfersApi = {
     },
 
     async getById(id: string): Promise<GetTransferByIdResponse> {
-        const response = await fetch(`${TRANSFERS_ENDPOINT}/${id}`);
+        const response = await apiFetch(`${TRANSFERS_ENDPOINT}/${id}`);
 
         if (response.status === 404) {
             throw new TransferNotFoundError();
@@ -58,7 +59,7 @@ export const transfersApi = {
             formData.append('files', file);
         }
 
-        const response = await fetch(TRANSFERS_ENDPOINT, {
+        const response = await apiFetch(TRANSFERS_ENDPOINT, {
             method: 'POST',
             body: formData,
         });
@@ -76,7 +77,7 @@ export const transfersApi = {
         }
         formData.append('removedFileIds', JSON.stringify(input.removedFileIds));
 
-        const response = await fetch(`${TRANSFERS_ENDPOINT}/${id}`, {
+        const response = await apiFetch(`${TRANSFERS_ENDPOINT}/${id}`, {
             method: 'PATCH',
             body: formData,
         });

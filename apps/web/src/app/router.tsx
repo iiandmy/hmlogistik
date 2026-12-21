@@ -6,9 +6,10 @@ import {
     Outlet,
     redirect,
 } from '@tanstack/react-router';
-import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import z from 'zod';
-import { SidebarLayout } from '~app/sidebar-layout';
+import { authApi } from '~api/auth';
+import { RootLayout } from '~app/root-layout';
+import { LoginPage } from '~modules/auth/login-page';
 import { AviaTransferListPage } from '~modules/avia-transfers/avia-transfer-list/avia-transfer-list-page';
 import { CreateAviaTransferPage } from '~modules/avia-transfers/create-avia-transfer/create-avia-transfer-page';
 import { EditAviaTransferPage } from '~modules/avia-transfers/edit-avia-transfer/edit-avia-transfer-page';
@@ -41,14 +42,29 @@ export const aviaTransfersSearchSchema = z.object({
 });
 
 const rootRoute = createRootRoute({
-    component: () => (
-        <>
-            <SidebarLayout>
-                <Outlet />
-            </SidebarLayout>
-            <TanStackRouterDevtools position="bottom-right" />
-        </>
-    ),
+    beforeLoad: async ({ location }) => {
+        if (location.pathname === '/login') {
+            return;
+        }
+
+        const user = await authApi.me();
+        if (user === null) {
+            throw redirect({ to: '/login', replace: true });
+        }
+    },
+    component: RootLayout,
+});
+
+const loginRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/login',
+    beforeLoad: async () => {
+        const user = await authApi.me();
+        if (user !== null) {
+            throw redirect({ to: '/transfers', replace: true });
+        }
+    },
+    component: LoginPage,
 });
 
 const rootIndexRoute = createRoute({
@@ -141,6 +157,7 @@ const receiversRoute = createRoute({
 // ── Route tree ──────────────────────────────────────────────────────────────
 
 export const routeTree = rootRoute.addChildren([
+    loginRoute,
     rootIndexRoute,
     transfersRoute.addChildren([
         transfersIndexRoute,

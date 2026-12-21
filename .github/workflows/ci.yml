@@ -1,9 +1,10 @@
-name: Build
+name: CI
 
 on:
   push:
     branches: [master]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   lint:
@@ -19,6 +20,20 @@ jobs:
       - run: yarn install --frozen-lockfile
 
       - run: yarn lint
+
+  test-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+
+      - run: yarn install --frozen-lockfile
+
+      - run: yarn workspace api test:e2e
 
   build-database:
     runs-on: ubuntu-latest
@@ -85,3 +100,42 @@ jobs:
           path: packages/database
 
       - run: yarn workspace web build
+
+  deploy:
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: [lint, test-api, build-api, build-web]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Install SSH key
+        uses: shimataro/ssh-key-action@v2
+        with:
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          name: id_ed25519
+          known_hosts: placeholder
+          if_key_exists: replace
+
+      - name: Configure known_hosts
+        run: ssh-keyscan -H "${{ secrets.HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Show SSH key fingerprint
+        run: ssh-keygen -lf ~/.ssh/id_ed25519
+
+      - name: Verify SSH key fingerprint
+        run: |
+          test "$(ssh-keygen -lf ~/.ssh/id_ed25519 | awk '{print $2}')" = "SHA256:ahAVbt9vuOInbbHCh1v4py2ioqAhx5mi7/HgvOQmLW8"
+
+      - name: Test SSH connection
+        run: ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes deploy@${{ secrets.HOST }} 'hostname'
+
+      - name: Deploy to DigitalOcean
+        run: |
+          ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes deploy@${{ secrets.HOST }} <<'EOF'
+          set -euo pipefail
+          cd /opt/hmlogistik
+          git pull --ff-only origin master
+          bash deploy.sh
+          docker image prune -f
+          EOF

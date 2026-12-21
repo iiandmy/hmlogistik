@@ -29,6 +29,8 @@ export class PrismaClient {
 
     transfer = createModelMock();
     transferFile = createModelMock();
+    user = createModelMock();
+    session = createModelMock();
 }
 
 function createModelMock(): Record<string, jest.Mock> {
@@ -51,3 +53,8 @@ export const Prisma = {
         TransferFile: 'TransferFile' as const,
     },
 };
+
+export const TransporterType = {
+    Rail: 'Rail',
+    Avia: 'Avia',
+} as const;
