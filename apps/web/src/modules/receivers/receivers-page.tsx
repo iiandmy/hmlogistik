@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import { EditOutlined } from '@ant-design/icons';
-import { App, Button, Flex, Form, Input, Modal, Space, Table, Tag, Typography } from 'antd';
+import { App, Button, Flex, Form, Input, Modal, Table, Typography } from 'antd';
 import { useState } from 'react';
 import {
     useCreateReceiver,
@@ -64,13 +64,8 @@ export const ReceiversPage: FC = () => {
                 columns={[
                     {
                         title: 'Название',
+                        dataIndex: 'name',
                         key: 'name',
-                        render: (_, record) => (
-                            <Space>
-                                <span>{record.name}</span>
-                                {record.isPlaceholder && <Tag color="gold">Placeholder</Tag>}
-                            </Space>
-                        ),
                     },
                     {
                         title: 'Действия',
@@ -78,7 +73,6 @@ export const ReceiversPage: FC = () => {
                         width: 120,
                         render: (_, record) => (
                             <Button
-                                disabled={record.isPlaceholder}
                                 onClick={() => {
                                     setEditingReceiver({ id: record.id, name: record.name });
                                     editForm.setFieldsValue({ name: record.name });

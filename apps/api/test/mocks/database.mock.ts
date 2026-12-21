@@ -29,6 +29,8 @@ export class PrismaClient {
 
     transfer = createModelMock();
     transferFile = createModelMock();
+    aviaTransfer = createModelMock();
+    aviaTransferFile = createModelMock();
     user = createModelMock();
     session = createModelMock();
 }
@@ -39,6 +41,7 @@ function createModelMock(): Record<string, jest.Mock> {
         findUnique: jest.fn(),
         findFirst: jest.fn(),
         create: jest.fn(),
+        createMany: jest.fn(),
         update: jest.fn(),
         delete: jest.fn(),
         deleteMany: jest.fn(),

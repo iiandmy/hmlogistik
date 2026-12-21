@@ -1,9 +1,10 @@
-import type { FormInstance, FormProps } from 'antd';
+import type { FormInstance, FormProps, UploadFile } from 'antd';
 import type { FC } from 'react';
 import type { AviaTransferFormValues } from '~api/avia-transfers';
 import type { ReceiverDto } from '~api/receivers';
 import type { TransporterDto } from '~api/transporters';
-import { Alert, Col, DatePicker, Divider, Flex, Form, Input, InputNumber, Row, Select, Upload } from 'antd';
+import { UploadOutlined } from '@ant-design/icons';
+import { Alert, App, Button, Col, DatePicker, Divider, Flex, Form, Input, InputNumber, Row, Select, Upload } from 'antd';
 import dayjs from 'dayjs';
 import styles from './form-shared.module.css';
 
@@ -21,43 +22,69 @@ interface Props {
     form: FormInstance<AviaTransferFormValues>;
     error: string | null;
     initialValues?: AviaTransferFormValues;
-    legacyTransporterName?: string | null;
-    legacyReceiverName?: string | null;
     onFinish: (values: AviaTransferFormValues) => void;
     onValuesChange?: FormProps<AviaTransferFormValues>['onValuesChange'];
+    fileList: UploadFile[];
+    onFileListChange: (fileList: UploadFile[]) => void;
+    onFileRemove?: (file: UploadFile) => void;
     transporters: TransporterDto[];
     receivers: ReceiverDto[];
 }
+
+const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;
+const MAX_FILES_PER_TRANSFER = 10;
+const ACCEPTED_MIME_TYPES = new Set([
+    'application/pdf',
+    'image/jpeg',
+    'image/png',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+]);
 
 export const AviaTransferForm: FC<Props> = ({
     form,
     error,
     initialValues,
     onFinish,
-    legacyTransporterName,
-    legacyReceiverName,
     onValuesChange,
+    fileList,
+    onFileListChange,
+    onFileRemove,
     transporters,
     receivers,
 }) => {
-    const transporterId = Form.useWatch('transporterId', form);
-    const receiverIds = Form.useWatch('receiverIds', form) ?? [];
-    const transporterOptions = transporters
-        .filter(transporter => !transporter.isPlaceholder || transporter.id === transporterId)
-        .map(transporter => ({
-            value: transporter.id,
-            label: transporter.isPlaceholder
-                ? `${legacyTransporterName ?? ''} (Placeholder)`
-                : transporter.name,
-        }));
-    const receiverOptions = receivers
-        .filter(receiver => !receiver.isPlaceholder || receiverIds.includes(receiver.id))
-        .map(receiver => ({
-            value: receiver.id,
-            label: receiver.isPlaceholder
-                ? `${legacyReceiverName ?? ''} (Placeholder)`
-                : receiver.name,
-        }));
+    const { message } = App.useApp();
+    const transporterOptions = transporters.map(transporter => ({
+        value: transporter.id,
+        label: transporter.name,
+    }));
+    const receiverOptions = receivers.map(receiver => ({
+        value: receiver.id,
+        label: receiver.name,
+    }));
+
+    const handleBeforeUpload = (file: File): boolean | typeof Upload.LIST_IGNORE => {
+        if (fileList.length >= MAX_FILES_PER_TRANSFER) {
+            message.error(`Можно прикрепить не более ${MAX_FILES_PER_TRANSFER} файлов`);
+            return Upload.LIST_IGNORE;
+        }
+
+        if (!ACCEPTED_MIME_TYPES.has(file.type)) {
+            message.error('Разрешены только PDF, JPG, PNG, DOCX и XLSX');
+            return Upload.LIST_IGNORE;
+        }
+
+        if (file.size > MAX_FILE_SIZE_BYTES) {
+            message.error('Максимальный размер файла — 20MB');
+            return Upload.LIST_IGNORE;
+        }
+
+        return false;
+    };
+
+    const handleUploadChange = (nextFileList: UploadFile[]): void => {
+        onFileListChange(nextFileList.slice(0, MAX_FILES_PER_TRANSFER));
+    };
 
     return (
         <Form<AviaTransferFormValues>
@@ -163,10 +190,16 @@ export const AviaTransferForm: FC<Props> = ({
                             multiple
                             accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx"
                             listType="picture"
-                            fileList={[]}
+                            fileList={fileList}
+                            beforeUpload={handleBeforeUpload}
+                            onChange={info => handleUploadChange(info.fileList)}
+                            onRemove={(file) => {
+                                onFileRemove?.(file);
+                                return true;
+                            }}
                             showUploadList={{ showDownloadIcon: true }}
                         >
-                            <Alert className={styles.full_width} type="info" showIcon title="В разработке" />
+                            <Button size="middle" icon={<UploadOutlined />}>Прикрепить файлы</Button>
                         </Upload>
                     </Form.Item>
                 </Col>

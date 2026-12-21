@@ -27,8 +27,6 @@ export const EditTransferPage: FC = () => {
     const {
         transfer,
         transferMeta,
-        legacyTransporterName,
-        legacyReceiverName,
         files: transferFiles,
         isLoading,
         isError,
@@ -298,8 +296,6 @@ export const EditTransferPage: FC = () => {
                                             initialValues={transfer}
                                             onFinish={onEditTransfer}
                                             error={detailsError}
-                                            legacyTransporterName={legacyTransporterName}
-                                            legacyReceiverName={legacyReceiverName}
                                             isReceiversEditable={transferMeta.isReceiversEditable}
                                             isPriceEditable={transferMeta.isPriceEditable}
                                             onValuesChange={onValuesChange}

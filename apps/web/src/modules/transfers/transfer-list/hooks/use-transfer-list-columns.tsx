@@ -49,13 +49,6 @@ export const useTransferListColumns = (): ColumnsType<TransferDatasource> => use
         key: 'receivers',
         render: (_, record): JSX.Element => {
             const receivers = Array.isArray(record.receivers) ? record.receivers : [];
-            const hasOnlyPlaceholder = receivers.length === 1
-                && receivers[0]?.isPlaceholder
-                && !!record.legacyReceiver;
-
-            if (hasOnlyPlaceholder) {
-                return <Tag color="red">{record.legacyReceiver}</Tag>;
-            }
 
             return (
                 <Flex gap={4} wrap>

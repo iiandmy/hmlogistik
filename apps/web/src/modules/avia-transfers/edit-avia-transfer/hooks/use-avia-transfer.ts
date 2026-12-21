@@ -1,10 +1,9 @@
-import type { AviaTransferFormValues } from '~api/avia-transfers';
+import type { AviaTransferFileDto, AviaTransferFormValues } from '~api/avia-transfers';
 import { mapAviaTransferDtoToForm, useAviaTransferDetail } from '~api/avia-transfers';
 
 interface UseAviaTransferResult {
     transfer: AviaTransferFormValues | null;
-    legacyTransporterName: string | null;
-    legacyReceiverName: string | null;
+    files: AviaTransferFileDto[];
     isLoading: boolean;
     isError: boolean;
 }
@@ -15,17 +14,17 @@ export const useAviaTransfer = (id: string): UseAviaTransferResult => {
     if (isError || !data) {
         return {
             transfer: null,
-            legacyTransporterName: null,
-            legacyReceiverName: null,
+            files: [],
             isLoading,
             isError,
         };
     }
 
+    const { transfer, files } = mapAviaTransferDtoToForm(data);
+
     return {
-        transfer: mapAviaTransferDtoToForm(data),
-        legacyTransporterName: data.legacyTransporter,
-        legacyReceiverName: data.legacyReceiver,
+        transfer,
+        files,
         isLoading,
         isError: false,
     };

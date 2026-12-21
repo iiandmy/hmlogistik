@@ -4,7 +4,6 @@ import type { TransferPaymentAlertResponse } from '../../transfer-payment-detail
 export interface TransferReceiverResponse {
     id: number;
     name: string;
-    isPlaceholder: boolean;
 }
 
 export interface TransferDelayRuleResponse {
@@ -17,7 +16,6 @@ export interface TransferTransporterResponse {
     id: number;
     name: string;
     type: 'Rail';
-    isPlaceholder: boolean;
     paymentDelayDays: number;
     paymentDelayExceptions: TransferDelayRuleResponse[];
 }

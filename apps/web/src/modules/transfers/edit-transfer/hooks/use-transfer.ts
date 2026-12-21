@@ -10,8 +10,6 @@ interface UseTransferResult {
         isReceiversEditable: boolean;
         isPriceEditable: boolean;
     } | null;
-    legacyTransporterName: string | null;
-    legacyReceiverName: string | null;
     files: import('~api/transfers').TransferFileDto[];
     isLoading: boolean;
     isError: boolean;
@@ -24,8 +22,6 @@ export const useTransfer = (id: string): UseTransferResult => {
         return {
             transfer: null,
             transferMeta: null,
-            legacyTransporterName: null,
-            legacyReceiverName: null,
             files: [],
             isLoading,
             isError,
@@ -43,8 +39,6 @@ export const useTransfer = (id: string): UseTransferResult => {
             isReceiversEditable: data.isReceiversEditable,
             isPriceEditable: data.isPriceEditable,
         },
-        legacyTransporterName: data.legacyTransporter,
-        legacyReceiverName: data.legacyReceiver,
         files,
         isLoading,
         isError: false,

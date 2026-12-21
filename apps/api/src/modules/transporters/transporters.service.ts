@@ -18,7 +18,6 @@ interface TransporterRow {
     id: bigint;
     name: string;
     type: TransporterType;
-    isPlaceholder: boolean;
     paymentDelayDays: number | null;
     createdAt: Date;
     updatedAt: Date;
@@ -27,7 +26,6 @@ interface TransporterRow {
         receiver: {
             id: bigint;
             name: string;
-            isPlaceholder: boolean;
         };
     }>;
 }
@@ -62,13 +60,11 @@ export class TransportersService {
             id: Number(row.id),
             name: row.name,
             type: row.type,
-            isPlaceholder: row.isPlaceholder,
             paymentDelayDays: row.paymentDelayDays,
             paymentDelayExceptions: row.delayRules.map(rule => ({
                 receiver: {
                     id: Number(rule.receiver.id),
                     name: rule.receiver.name,
-                    isPlaceholder: rule.receiver.isPlaceholder,
                 },
                 paymentDelayDays: rule.paymentDelayDays,
             })),
@@ -100,10 +96,7 @@ export class TransportersService {
                     },
                 },
             },
-            orderBy: [
-                { isPlaceholder: 'asc' },
-                { name: 'asc' },
-            ],
+            orderBy: { name: 'asc' },
         });
 
         return {
@@ -172,10 +165,6 @@ export class TransportersService {
 
         if (!existing) {
             throw new NotFoundException('Transporter not found');
-        }
-
-        if (existing.isPlaceholder) {
-            throw new BadRequestException('Placeholder transporter cannot be edited');
         }
 
         this.validatePayload(

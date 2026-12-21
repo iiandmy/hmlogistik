@@ -11,7 +11,6 @@ export type TransferFileDto = Omit<TransferFile, 'id' | 'transferId' | 'sizeByte
 export interface TransferReceiverDto {
     id: number;
     name: string;
-    isPlaceholder: boolean;
 }
 
 export interface TransferTransporterDelayDto {
@@ -24,7 +23,6 @@ export interface TransferTransporterDto {
     id: number;
     name: string;
     type: 'Rail';
-    isPlaceholder: boolean;
     paymentDelayDays: number;
     paymentDelayExceptions: TransferTransporterDelayDto[];
 }

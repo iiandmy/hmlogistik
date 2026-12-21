@@ -1,3 +1,4 @@
+import type { UploadFile } from 'antd';
 import type { FC } from 'react';
 import type { AviaTransferFormValues } from '~api/avia-transfers';
 import { LeftOutlined } from '@ant-design/icons';
@@ -16,6 +17,7 @@ export const CreateAviaTransferPage: FC = () => {
 
     const [transferForm] = Form.useForm<AviaTransferFormValues>();
     const [error, setError] = useState<string | null>(null);
+    const [fileList, setFileList] = useState<UploadFile[]>([]);
     const { data: transportersData } = useTransportersList({ type: 'Avia' });
     const { data: receiversData } = useReceiversList();
 
@@ -36,8 +38,12 @@ export const CreateAviaTransferPage: FC = () => {
 
     const onCreateTransfer = (transfer: AviaTransferFormValues): void => {
         setError(null);
+        const files = fileList
+            .flatMap(file => (file.originFileObj ? [file.originFileObj as File] : []));
+
         mutate({
             payload: mapAviaTransferFormToPayload(transfer),
+            files,
         });
     };
 
@@ -70,6 +76,8 @@ export const CreateAviaTransferPage: FC = () => {
                     transporterId: null,
                     receiverIds: [],
                 }}
+                fileList={fileList}
+                onFileListChange={setFileList}
                 transporters={transportersData?.items ?? []}
                 receivers={receiversData?.items ?? []}
             />
