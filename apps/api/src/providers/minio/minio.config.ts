@@ -2,7 +2,7 @@ import { registerAs } from '@nestjs/config';
 
 function readMinioCredential(value: string | undefined, fallback: string): string {
     if (process.env.NODE_ENV === 'production') {
-        if (value === undefined || value.length === 0 || value === 'minioadmin') {
+        if (value === undefined || value.length === 0) {
             throw new Error('MinIO credentials must be set in production');
         }
 
