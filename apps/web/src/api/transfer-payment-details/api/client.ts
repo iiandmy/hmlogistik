@@ -5,6 +5,7 @@ import type {
     UpdateTransferPaymentDetailsPayload,
 } from '../types';
 import { getResponseErrorMessage } from '~utils/lib/get-response-error-message';
+import { apiFetch } from '../../http';
 import { TRANSFER_PAYMENT_DETAILS_ENDPOINT } from './constants';
 
 export const transferPaymentDetailsApi = {
@@ -16,7 +17,7 @@ export const transferPaymentDetailsApi = {
         }
 
         const query = searchParams.toString();
-        const response = await fetch(
+        const response = await apiFetch(
             query.length > 0
                 ? `${TRANSFER_PAYMENT_DETAILS_ENDPOINT}?${query}`
                 : TRANSFER_PAYMENT_DETAILS_ENDPOINT,
@@ -30,7 +31,7 @@ export const transferPaymentDetailsApi = {
     },
 
     async getByTransferId(transferId: string): Promise<TransferPaymentDetailsDto> {
-        const response = await fetch(`${TRANSFER_PAYMENT_DETAILS_ENDPOINT}/${transferId}`);
+        const response = await apiFetch(`${TRANSFER_PAYMENT_DETAILS_ENDPOINT}/${transferId}`);
 
         if (!response.ok) {
             throw new Error(await getResponseErrorMessage(response, 'Не удалось загрузить данные об оплате'));
@@ -43,7 +44,7 @@ export const transferPaymentDetailsApi = {
         transferId: string,
         payload: UpdateTransferPaymentDetailsPayload,
     ): Promise<TransferPaymentDetailsDto> {
-        const response = await fetch(`${TRANSFER_PAYMENT_DETAILS_ENDPOINT}/${transferId}`, {
+        const response = await apiFetch(`${TRANSFER_PAYMENT_DETAILS_ENDPOINT}/${transferId}`, {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json',

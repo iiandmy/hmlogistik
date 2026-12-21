@@ -37,6 +37,14 @@ function multerFilesToUploadedFiles(files: MulterFile[]): UploadedFile[] {
     }));
 }
 
+const transferFilesInterceptor = AnyFilesInterceptor({
+    defParamCharset: 'utf8',
+    limits: {
+        fileSize: 20 * 1024 * 1024,
+        files: 10,
+    },
+});
+
 @Controller('transfers')
 export class TransfersController {
     constructor(private readonly transfersService: TransfersService) {}
@@ -61,7 +69,7 @@ export class TransfersController {
     }
 
     @Post()
-    @UseInterceptors(AnyFilesInterceptor({ defParamCharset: 'utf8' }))
+    @UseInterceptors(transferFilesInterceptor)
     async createMultipart(
         @UploadedFiles() multerFiles: MulterFile[],
         @Body(new ParseMultipartBodyPipe(CreateTransferDto))
@@ -73,7 +81,7 @@ export class TransfersController {
     }
 
     @Patch(':id')
-    @UseInterceptors(AnyFilesInterceptor({ defParamCharset: 'utf8' }))
+    @UseInterceptors(transferFilesInterceptor)
     async updateMultipart(
         @Param('id', ParseIntPipe) id: number,
         @UploadedFiles() multerFiles: MulterFile[],

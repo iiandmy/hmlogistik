@@ -5,6 +5,7 @@ import type {
     TransportersListResponse,
     UpdateTransporterPayload,
 } from '../types';
+import { apiFetch } from '../../http';
 import { TRANSPORTERS_ENDPOINT } from './constants';
 import { TransporterNotFoundError } from './errors';
 
@@ -19,7 +20,7 @@ export const transportersApi = {
         }
 
         const suffix = searchParams.size > 0 ? `?${searchParams.toString()}` : '';
-        const response = await fetch(`${TRANSPORTERS_ENDPOINT}${suffix}`);
+        const response = await apiFetch(`${TRANSPORTERS_ENDPOINT}${suffix}`);
 
         if (!response.ok) {
             throw new Error('Не удалось загрузить перевозчиков');
@@ -29,7 +30,7 @@ export const transportersApi = {
     },
 
     async getById(id: string): Promise<TransporterDto> {
-        const response = await fetch(`${TRANSPORTERS_ENDPOINT}/${id}`);
+        const response = await apiFetch(`${TRANSPORTERS_ENDPOINT}/${id}`);
 
         if (response.status === 404) {
             throw new TransporterNotFoundError('Перевозчик не найден');
@@ -43,7 +44,7 @@ export const transportersApi = {
     },
 
     async create(payload: CreateTransporterPayload): Promise<TransporterDto> {
-        const response = await fetch(TRANSPORTERS_ENDPOINT, {
+        const response = await apiFetch(TRANSPORTERS_ENDPOINT, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -59,7 +60,7 @@ export const transportersApi = {
     },
 
     async update(id: string, payload: UpdateTransporterPayload): Promise<TransporterDto> {
-        const response = await fetch(`${TRANSPORTERS_ENDPOINT}/${id}`, {
+        const response = await apiFetch(`${TRANSPORTERS_ENDPOINT}/${id}`, {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json',

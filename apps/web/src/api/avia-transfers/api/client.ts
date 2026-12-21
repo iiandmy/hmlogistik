@@ -5,6 +5,7 @@ import type {
     GetAviaTransfersResponse,
     UpdateAviaTransferInput,
 } from '../types';
+import { apiFetch } from '../../http';
 import { AVIA_TRANSFERS_ENDPOINT, DEFAULT_AVIA_TRANSFERS_QUERY } from './constants';
 import { AviaTransferNotFoundError } from './errors';
 
@@ -23,7 +24,7 @@ export const aviaTransfersApi = {
             q: query.q ?? '',
         });
 
-        const response = await fetch(`${AVIA_TRANSFERS_ENDPOINT}?${searchParams.toString()}`);
+        const response = await apiFetch(`${AVIA_TRANSFERS_ENDPOINT}?${searchParams.toString()}`);
 
         if (!response.ok) {
             throw new Error('Не удалось загрузить авиаперевозки');
@@ -33,7 +34,7 @@ export const aviaTransfersApi = {
     },
 
     async getById(id: string): Promise<GetAviaTransferByIdResponse> {
-        const response = await fetch(`${AVIA_TRANSFERS_ENDPOINT}/${id}`);
+        const response = await apiFetch(`${AVIA_TRANSFERS_ENDPOINT}/${id}`);
 
         if (response.status === 404) {
             throw new AviaTransferNotFoundError();
@@ -47,7 +48,7 @@ export const aviaTransfersApi = {
     },
 
     async create(input: CreateAviaTransferInput): Promise<void> {
-        const response = await fetch(AVIA_TRANSFERS_ENDPOINT, {
+        const response = await apiFetch(AVIA_TRANSFERS_ENDPOINT, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -61,7 +62,7 @@ export const aviaTransfersApi = {
     },
 
     async update(id: string, input: UpdateAviaTransferInput): Promise<void> {
-        const response = await fetch(`${AVIA_TRANSFERS_ENDPOINT}/${id}`, {
+        const response = await apiFetch(`${AVIA_TRANSFERS_ENDPOINT}/${id}`, {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json',

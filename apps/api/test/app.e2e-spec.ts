@@ -2,10 +2,13 @@ import type { INestApplication } from '@nestjs/common';
 import type { TestingModule } from '@nestjs/testing';
 import { afterEach, beforeEach, describe, it, jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
+import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import { AppModule } from './../src/app.module';
 import { MinioService } from './../src/providers/minio/minio.service';
 import { PrismaService } from './../src/providers/prisma/prisma.service';
+
+const SESSION_COOKIE = 'sid=test-session-token';
 
 describe('App (e2e)', () => {
     let app: INestApplication;
@@ -43,6 +46,16 @@ describe('App (e2e)', () => {
             delete: jest.fn<() => Promise<object>>().mockResolvedValue({}),
             count: jest.fn<() => Promise<number>>().mockResolvedValue(0),
         },
+        session: {
+            findUnique: jest.fn<() => Promise<unknown>>().mockResolvedValue({
+                id: 1n,
+                tokenHash: 'unused',
+                userId: 1n,
+                expiresAt: new Date(Date.now() + 60_000),
+                user: { id: 1n, nickname: 'ilya' },
+            }),
+            deleteMany: jest.fn<() => Promise<{ count: number }>>().mockResolvedValue({ count: 0 }),
+        },
     };
 
     const mockMinioService = {
@@ -67,16 +80,21 @@ describe('App (e2e)', () => {
 
         app = moduleFixture.createNestApplication();
         app.setGlobalPrefix('api');
+        app.use(cookieParser());
         await app.init();
     });
 
     it('GET /api/transfers returns 200', () => {
-        return request(app.getHttpServer()).get('/api/transfers').expect(200);
+        return request(app.getHttpServer())
+            .get('/api/transfers')
+            .set('Cookie', SESSION_COOKIE)
+            .expect(200);
     });
 
     it('GET /api/transfers accepts supported query params', () => {
         return request(app.getHttpServer())
             .get('/api/transfers')
+            .set('Cookie', SESSION_COOKIE)
             .query({
                 page: '1',
                 limit: '10',
@@ -88,12 +106,16 @@ describe('App (e2e)', () => {
     });
 
     it('GET /api/avia-transfers returns 200', () => {
-        return request(app.getHttpServer()).get('/api/avia-transfers').expect(200);
+        return request(app.getHttpServer())
+            .get('/api/avia-transfers')
+            .set('Cookie', SESSION_COOKIE)
+            .expect(200);
     });
 
     it('GET /api/avia-transfers accepts supported query params', () => {
         return request(app.getHttpServer())
             .get('/api/avia-transfers')
+            .set('Cookie', SESSION_COOKIE)
             .query({
                 page: '1',
                 limit: '10',

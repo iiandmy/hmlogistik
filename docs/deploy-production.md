@@ -62,10 +62,13 @@ chmod +x deploy.sh
 `deploy.sh` performs the same sequence as the manual instructions below:
 
 - build images
-- start `postgres` and `minio`
+- start `postgres` and `minio` and wait until they are healthy
+- dump Postgres to `/var/backups/hmlogistik` and abort if the dump fails
 - run `prisma migrate deploy`
 - start `api` and `web`
 - print `docker compose ps`
+
+Named volumes `hmlogistik_postgres_data` and `hmlogistik_minio_data` stay in place. Do not run `docker compose down -v`, `docker volume rm`, or `bash docker-cleanup.sh` on the production droplet.
 
 ### Option B: Manual Commands
 
@@ -135,5 +138,6 @@ docker compose -f docker-compose.prod.yml up -d api web
 docker compose -f docker-compose.prod.yml logs -f
 docker compose -f docker-compose.prod.yml restart api
 docker compose -f docker-compose.prod.yml down
-docker compose -f docker-compose.prod.yml down -v
 ```
+
+`down` without `-v` keeps Postgres and MinIO volumes. `down -v` deletes production data.
