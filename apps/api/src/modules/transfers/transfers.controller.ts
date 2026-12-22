@@ -74,10 +74,9 @@ export class TransfersController {
         @UploadedFiles() multerFiles: MulterFile[],
         @Body(new ParseMultipartBodyPipe(CreateTransferDto))
         { dto }: { dto: CreateTransferDto; removedFileIds: number[] },
-    ): Promise<null> {
+    ): Promise<{ id: number }> {
         const files = multerFilesToUploadedFiles(multerFiles);
-        await this.transfersService.create(dto, files);
-        return null;
+        return this.transfersService.create(dto, files);
     }
 
     @Patch(':id')

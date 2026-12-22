@@ -1,5 +1,6 @@
 import type {
     CreateTransferInput,
+    CreateTransferResponse,
     GetTransferByIdResponse,
     GetTransfersParams,
     GetTransfersResponse,
@@ -12,22 +13,26 @@ import { TransferNotFoundError } from './errors';
 
 export const transfersApi = {
     async getAll(params: GetTransfersParams = {}): Promise<GetTransfersResponse> {
-        const query = {
-            page: 1,
-            limit: 10,
-            sortBy: 'createdAt' as const,
-            order: 'desc' as const,
-            q: '',
-            ...params,
-        };
+        const searchParams = new URLSearchParams();
+        searchParams.set('page', String(params.page ?? 1));
+        searchParams.set('limit', String(params.limit ?? 10));
 
-        const searchParams = new URLSearchParams({
-            page: String(query.page),
-            limit: String(query.limit),
-            sortBy: query.sortBy,
-            order: query.order,
-            q: query.q ?? '',
-        });
+        if (params.sortBy) {
+            searchParams.set('sortBy', params.sortBy);
+            searchParams.set('order', params.order ?? 'desc');
+        }
+
+        if (params.q) {
+            searchParams.set('q', params.q);
+        }
+
+        if (params.delivery) {
+            searchParams.set('delivery', params.delivery);
+        }
+
+        if (params.payment) {
+            searchParams.set('payment', params.payment);
+        }
 
         const response = await apiFetch(`${TRANSFERS_ENDPOINT}?${searchParams.toString()}`);
 
@@ -52,7 +57,7 @@ export const transfersApi = {
         return response.json() as Promise<GetTransferByIdResponse>;
     },
 
-    async create(input: CreateTransferInput): Promise<void> {
+    async create(input: CreateTransferInput): Promise<CreateTransferResponse> {
         const formData = new FormData();
         formData.append('payload', JSON.stringify(input.payload));
         for (const file of input.files) {
@@ -67,6 +72,8 @@ export const transfersApi = {
         if (!response.ok) {
             throw new Error(await getResponseErrorMessage(response, 'Не удалось создать отправку'));
         }
+
+        return response.json() as Promise<CreateTransferResponse>;
     },
 
     async update(id: string, input: UpdateTransferInput): Promise<void> {
@@ -81,10 +88,6 @@ export const transfersApi = {
             method: 'PATCH',
             body: formData,
         });
-
-        if (response.status === 404) {
-            throw new TransferNotFoundError();
-        }
 
         if (!response.ok) {
             throw new Error(await getResponseErrorMessage(response, 'Не удалось обновить отправку'));

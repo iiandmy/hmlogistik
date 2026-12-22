@@ -1,0 +1,70 @@
+:root {
+    color-scheme: light;
+    --hm-bg: #f5f5f7;
+    --hm-surface: #fff;
+    --hm-side: #ececf0;
+    --hm-text: #1d1d1f;
+    --hm-muted: #6e6e73;
+    --hm-faint: #a1a1a6;
+    --hm-line: rgba(0, 0, 0, 0.08);
+    --hm-line-strong: rgba(0, 0, 0, 0.15);
+    --hm-accent: #1677ff;
+    --hm-accent-soft: #e6f0ff;
+    --hm-bad: #d4202c;
+    --hm-bad-bg: #fdeced;
+    --hm-ok: #1a8a4a;
+    --hm-radius: 12px;
+    --hm-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+    --hm-shadow-pop: 0 6px 16px rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+    --hm-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+    --hm-spring: linear(0, 0.05 4%, 0.19 10%, 0.475 20%, 0.692 30%, 0.829 40%, 0.908 50%, 0.952 60%, 0.976 70%, 0.988 80%, 0.994 90%, 1);
+    --hm-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    font: 14px / 1.45 var(--hm-font);
+    color: var(--hm-text);
+    background: var(--hm-bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+.hm-num,
+.hm-money {
+    font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.15s !important;
+        transition-timing-function: ease !important;
+        animation-duration: 0.01s !important;
+    }
+}

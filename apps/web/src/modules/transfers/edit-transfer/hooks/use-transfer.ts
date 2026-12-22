@@ -6,7 +6,7 @@ interface UseTransferResult {
     transferMeta: {
         id: number;
         shippedAt: string | null;
-        paymentAlert: import('~api/transfers').TransferDto['paymentAlert'];
+        paymentSummary: import('~api/transfers').TransferDto['paymentSummary'];
         isReceiversEditable: boolean;
         isPriceEditable: boolean;
     } | null;
@@ -35,7 +35,7 @@ export const useTransfer = (id: string): UseTransferResult => {
         transferMeta: {
             id: data.id,
             shippedAt: data.shippedAt,
-            paymentAlert: data.paymentAlert,
+            paymentSummary: data.paymentSummary,
             isReceiversEditable: data.isReceiversEditable,
             isPriceEditable: data.isPriceEditable,
         },

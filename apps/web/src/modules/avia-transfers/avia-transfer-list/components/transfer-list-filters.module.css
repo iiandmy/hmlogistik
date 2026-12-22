@@ -1,7 +1,14 @@
-.filters_container {
-    margin-bottom: 16px;
+.filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 0 12px;
 }
 
-.search_input {
-    min-width: 420px;
+.search {
+    position: relative;
+    flex: 0 1 420px;
+    min-width: min(100%, 280px);
+    max-width: 520px;
 }

@@ -1,389 +1,447 @@
 import type { FC } from 'react';
 import type { CreateTransporterPayload, TransporterDto, TransporterType } from '~api/transporters';
-import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
-import { App, Button, Flex, Form, Input, InputNumber, Modal, Select, Table, Tag, Tooltip, Typography } from 'antd';
-import { useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
 import { useReceiversList } from '~api/receivers';
 import {
     useCreateTransporter,
     useTransportersList,
     useUpdateTransporter,
 } from '~api/transporters';
+import {
+    Affix,
+    Button,
+    Drawer,
+    Field,
+    IconBack,
+    IconEdit,
+    IconLock,
+    IconPlus,
+    IconTrash,
+    Input,
+    Panel,
+    Segmented,
+    Select,
+    tableStyles,
+    useToast,
+} from '~ui';
+import { useIsMobile } from '~utils/hooks/use-is-mobile';
 import styles from './transporters-page.module.css';
 
-interface TransporterDelayExceptionFormValue {
+interface DelayExceptionValue {
     receiverId: number | null;
-    paymentDelayDays: number | null;
+    paymentDelayDays: number;
 }
 
-interface TransporterFormValues {
+interface TransporterFormState {
     name: string;
     type: TransporterType;
-    paymentDelayDays: number | null;
-    paymentDelayExceptions: TransporterDelayExceptionFormValue[];
+    paymentDelayDays: number;
+    paymentDelayExceptions: DelayExceptionValue[];
 }
 
+const emptyForm = (): TransporterFormState => ({
+    name: '',
+    type: 'Rail',
+    paymentDelayDays: 0,
+    paymentDelayExceptions: [],
+});
+
+const fromTransporter = (record: TransporterDto): TransporterFormState => ({
+    name: record.name,
+    type: record.type,
+    paymentDelayDays: record.paymentDelayDays ?? 0,
+    paymentDelayExceptions: record.paymentDelayExceptions.map(rule => ({
+        receiverId: rule.receiver.id,
+        paymentDelayDays: rule.paymentDelayDays,
+    })),
+});
+
+const parseIntSafe = (text: string): number => {
+    const value = Number.parseInt(text, 10);
+    return Number.isFinite(value) ? value : 0;
+};
+
 export const TransportersPage: FC = () => {
-    const { message } = App.useApp();
-    const [createForm] = Form.useForm<TransporterFormValues>();
-    const [editForm] = Form.useForm<TransporterFormValues>();
-    const [isCreateOpen, setIsCreateOpen] = useState(false);
+    const navigate = useNavigate();
+    const toast = useToast();
+    const isMobile = useIsMobile();
+    const [drawerMode, setDrawerMode] = useState<'closed' | 'create' | 'edit'>('closed');
     const [editing, setEditing] = useState<TransporterDto | null>(null);
+    const [form, setForm] = useState<TransporterFormState>(emptyForm);
+
     const { data, isLoading } = useTransportersList();
     const { data: receiversData } = useReceiversList();
 
-    const receiverOptions = (receiversData?.items ?? [])
-        .map(receiver => ({
-            value: receiver.id,
-            label: receiver.name,
-        }));
+    const receiverOptions = (receiversData?.items ?? []).map(receiver => ({
+        value: receiver.id,
+        label: receiver.name,
+    }));
+
+    const closeDrawer = (): void => {
+        setDrawerMode('closed');
+        setEditing(null);
+        setForm(emptyForm());
+    };
 
     const createMutation = useCreateTransporter({
-        onError: () => message.error('Не удалось создать перевозчика'),
+        onError: () => toast.show('Не удалось создать перевозчика'),
         onSuccess: () => {
-            message.success('Перевозчик создан');
-            setIsCreateOpen(false);
-            createForm.resetFields();
+            toast.show('Перевозчик создан');
+            closeDrawer();
         },
     });
 
     const updateMutation = useUpdateTransporter(
         { id: String(editing?.id ?? 0) },
         {
-            onError: () => message.error('Не удалось обновить перевозчика'),
+            onError: () => toast.show('Не удалось обновить перевозчика'),
             onSuccess: () => {
-                message.success('Перевозчик обновлен');
-                setEditing(null);
-                editForm.resetFields();
+                toast.show('Перевозчик обновлен');
+                closeDrawer();
             },
         },
     );
 
+    const openCreate = (): void => {
+        setEditing(null);
+        setForm(emptyForm());
+        setDrawerMode('create');
+    };
+
+    const openEdit = (record: TransporterDto): void => {
+        setEditing(record);
+        setForm(fromTransporter(record));
+        setDrawerMode('edit');
+    };
+
+    useEffect(() => {
+        if (drawerMode === 'closed') {
+            setForm(emptyForm());
+        }
+    }, [drawerMode]);
+
     const mapDelayExceptionsToPayload = (
-        exceptions: TransporterDelayExceptionFormValue[] | undefined,
-    ): CreateTransporterPayload['paymentDelayExceptions'] => (exceptions ?? [])
+        exceptions: DelayExceptionValue[],
+    ): CreateTransporterPayload['paymentDelayExceptions'] => exceptions
         .filter(exception => exception.receiverId !== null)
         .map(exception => ({
             receiverId: Number(exception.receiverId),
             paymentDelayDays: Number(exception.paymentDelayDays ?? 0),
         }));
 
-    const handleCreate = (values: TransporterFormValues): void => {
-        const payload: CreateTransporterPayload = {
-            name: values.name.trim(),
-            type: values.type,
-            paymentDelayDays: values.type === 'Rail' ? values.paymentDelayDays ?? 0 : null,
-            paymentDelayExceptions: values.type === 'Rail'
-                ? mapDelayExceptionsToPayload(values.paymentDelayExceptions)
-                : [],
-        };
+    const saveTransporter = (): void => {
+        const trimmed = form.name.trim();
+        if (!trimmed) {
+            toast.show('Введите название');
+            return;
+        }
 
-        createMutation.mutate(payload);
+        if (drawerMode === 'create') {
+            const payload: CreateTransporterPayload = {
+                name: trimmed,
+                type: form.type,
+                paymentDelayDays: form.type === 'Rail' ? form.paymentDelayDays : null,
+                paymentDelayExceptions: form.type === 'Rail'
+                    ? mapDelayExceptionsToPayload(form.paymentDelayExceptions)
+                    : [],
+            };
+            createMutation.mutate(payload);
+            return;
+        }
+
+        if (!editing) {
+            return;
+        }
+
+        updateMutation.mutate({
+            name: trimmed,
+            paymentDelayDays: editing.type === 'Rail' ? form.paymentDelayDays : null,
+            paymentDelayExceptions: editing.type === 'Rail'
+                ? mapDelayExceptionsToPayload(form.paymentDelayExceptions)
+                : [],
+        });
+    };
+
+    const addException = (): void => {
+        const used = new Set(
+            form.paymentDelayExceptions
+                .map(rule => rule.receiverId)
+                .filter((id): id is number => id !== null),
+        );
+        const free = receiverOptions.find(option => !used.has(option.value));
+        if (!free) {
+            toast.show('Исключения уже есть для всех получателей');
+            return;
+        }
+        setForm(prev => ({
+            ...prev,
+            paymentDelayExceptions: [
+                ...prev.paymentDelayExceptions,
+                { receiverId: free.value, paymentDelayDays: 30 },
+            ],
+        }));
+    };
+
+    const removeException = (index: number): void => {
+        setForm(prev => ({
+            ...prev,
+            paymentDelayExceptions: prev.paymentDelayExceptions.filter((_, i) => i !== index),
+        }));
+    };
+
+    const updateException = (
+        index: number,
+        patch: Partial<DelayExceptionValue>,
+    ): void => {
+        setForm(prev => ({
+            ...prev,
+            paymentDelayExceptions: prev.paymentDelayExceptions.map((rule, i) => (
+                i === index ? { ...rule, ...patch } : rule
+            )),
+        }));
+    };
+
+    const formatExceptions = (record: TransporterDto): string => {
+        if (record.type !== 'Rail' || record.paymentDelayExceptions.length === 0) {
+            return '—';
+        }
+        return record.paymentDelayExceptions
+            .map(rule => `${rule.receiver.name} — ${rule.paymentDelayDays} дн`)
+            .join(', ');
+    };
+
+    const drawerOpen = drawerMode !== 'closed';
+    const isRailForm = drawerMode === 'create' ? form.type === 'Rail' : editing?.type === 'Rail';
+    const isSaving = createMutation.isPending || updateMutation.isPending;
+    const items = data?.items ?? [];
+
+    const optionsForRule = (index: number): typeof receiverOptions => {
+        const selectedElsewhere = new Set(
+            form.paymentDelayExceptions
+                .map((rule, i) => (i === index ? null : rule.receiverId))
+                .filter((id): id is number => id !== null),
+        );
+        return receiverOptions.filter(option => !selectedElsewhere.has(option.value));
     };
 
     return (
-        <Flex vertical gap={16}>
-            <Flex align="center" justify="space-between">
-                <Typography.Title style={{ margin: 0 }}>Перевозчики</Typography.Title>
-                <Button
-                    type="primary"
-                    size="large"
+        <div className={styles.page}>
+            {isMobile && (
+                <button
+                    type="button"
+                    className={styles.crumb}
                     onClick={() => {
-                        createForm.setFieldsValue({
-                            type: 'Rail',
-                            paymentDelayDays: 0,
-                            name: '',
-                            paymentDelayExceptions: [],
-                        });
-                        setIsCreateOpen(true);
+                        void navigate({ to: '/directories' });
                     }}
-                    className={styles.create_button}
                 >
-                    Создать
+                    <IconBack aria-hidden />
+                    Справочники
+                </button>
+            )}
+            <header className={styles.bar}>
+                <h1 className={styles.title}>Перевозчики</h1>
+                <Button variant="primary" className={styles.createButton} onClick={openCreate}>
+                    <IconPlus aria-hidden />
+                    <span className={styles.createLabel}>Новый перевозчик</span>
                 </Button>
-            </Flex>
+            </header>
 
-            <Table
-                rowKey="id"
-                loading={isLoading}
-                dataSource={data?.items ?? []}
-                pagination={false}
-                columns={[
-                    {
-                        title: 'Название',
-                        dataIndex: 'name',
-                        key: 'name',
-                    },
-                    {
-                        title: 'Тип',
-                        dataIndex: 'type',
-                        key: 'type',
-                        render: (type: TransporterType) => <Tag color={type === 'Rail' ? 'blue' : 'purple'}>{type === 'Rail' ? 'ЖД' : 'Авиа'}</Tag>,
-                    },
-                    {
-                        title: 'Отсрочка',
-                        key: 'paymentDelayDays',
-                        render: (_, record) => record.type === 'Rail' ? `${record.paymentDelayDays ?? 0} дн.` : '—',
-                    },
-                    {
-                        title: 'Исключения',
-                        key: 'paymentDelayExceptions',
-                        render: (_, { paymentDelayExceptions, type }) => type === 'Rail' && paymentDelayExceptions.length > 0
-                            ? (
-                                    <Flex gap={4} wrap>
-                                        {paymentDelayExceptions.map(rule => (
-                                            <Tooltip
-                                                key={rule.receiver.id}
-                                                title={`Отсрочка на ${rule.paymentDelayDays} дней`}
-                                            >
-                                                <Tag>{rule.receiver.name}</Tag>
-                                            </Tooltip>
-                                        ))}
-                                    </Flex>
-                                )
-                            : '—',
-                    },
-                    {
-                        title: 'Действия',
-                        key: 'actions',
-                        width: 120,
-                        render: (_, record) => (
-                            <Button
-                                onClick={() => {
-                                    setEditing(record);
-                                    editForm.setFieldsValue({
-                                        name: record.name,
-                                        type: record.type,
-                                        paymentDelayDays: record.paymentDelayDays,
-                                        paymentDelayExceptions: record.paymentDelayExceptions.map(rule => ({
-                                            receiverId: rule.receiver.id,
-                                            paymentDelayDays: rule.paymentDelayDays,
-                                        })),
-                                    });
-                                }}
-                                icon={<EditOutlined />}
-                            />
-                        ),
-                    },
-                ]}
-            />
-
-            <Modal
-                title="Создать перевозчика"
-                open={isCreateOpen}
-                onCancel={() => {
-                    setIsCreateOpen(false);
-                    createForm.resetFields();
-                }}
-                onOk={() => createForm.submit()}
-                okText="Создать"
-                cancelText="Отмена"
-                confirmLoading={createMutation.isPending}
-            >
-                <Form<TransporterFormValues>
-                    form={createForm}
-                    layout="vertical"
-                    initialValues={{ type: 'Rail', paymentDelayDays: 0, paymentDelayExceptions: [] }}
-                    onFinish={handleCreate}
-                    style={{ marginTop: '24px' }}
-                >
-                    <Form.Item
-                        name="name"
-                        label="Название"
-                        rules={[{ required: true, message: 'Введите название' }]}
-                        required={false}
-                    >
-                        <Input placeholder="Название перевозчика" />
-                    </Form.Item>
-                    <Form.Item
-                        name="type"
-                        label="Тип"
-                        rules={[{ required: true, message: 'Выберите тип' }]}
-                        required={false}
-                    >
-                        <Select
-                            options={[
-                                { value: 'Rail', label: 'ЖД' },
-                                { value: 'Avia', label: 'Авиа' },
-                            ]}
-                        />
-                    </Form.Item>
-                    <Form.Item shouldUpdate noStyle>
-                        {({ getFieldValue }) => getFieldValue('type') === 'Rail'
-                            ? (
-                                    <Flex vertical gap={12}>
-                                        <Form.Item
-                                            name="paymentDelayDays"
-                                            label="Отсрочка, дней"
-                                            rules={[{ required: true, message: 'Введите отсрочку' }]}
-                                            required={false}
+            <Panel className={isLoading ? styles.loading : undefined}>
+                <div className={[tableStyles.wrap, styles.tableWrap].join(' ')}>
+                    <table className={tableStyles.tbl}>
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th>Тип</th>
+                                <th>Отсрочка по умолчанию</th>
+                                <th>Исключения по получателям</th>
+                                <th />
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {items.map(record => (
+                                <tr
+                                    key={record.id}
+                                    className={tableStyles.click}
+                                    onClick={() => openEdit(record)}
+                                >
+                                    <td className={tableStyles.strong}>{record.name}</td>
+                                    <td>{record.type === 'Rail' ? 'ЖД' : 'Авиа'}</td>
+                                    <td className={styles.num}>
+                                        {record.type === 'Rail'
+                                            ? `${record.paymentDelayDays ?? 0} дн`
+                                            : <span className={styles.dash}>—</span>}
+                                    </td>
+                                    <td className={styles.wrapCell}>
+                                        {record.type === 'Rail'
+                                            ? formatExceptions(record)
+                                            : <span className={styles.dash}>—</span>}
+                                    </td>
+                                    <td className={styles.rowActions}>
+                                        <Button
+                                            size="sm"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                openEdit(record);
+                                            }}
                                         >
-                                            <InputNumber min={0} style={{ width: '100%' }} />
-                                        </Form.Item>
-                                        <Form.List name="paymentDelayExceptions">
-                                            {(fields, { add, remove }) => (
-                                                <Flex vertical align="start">
-                                                    {fields.length > 0 && (
-                                                        <Table
-                                                            style={{ width: '100%' }}
-                                                            dataSource={fields}
-                                                            columns={[
-                                                                {
-                                                                    title: 'Получатель',
-                                                                    key: 'receiver',
-                                                                    render: (_, record) => (
-                                                                        <Form.Item
-                                                                            name={[record.name, 'receiverId']}
-                                                                            noStyle
-                                                                            rules={[{ required: true }]}
-                                                                        >
-                                                                            <Select style={{ width: '100%' }} options={receiverOptions} />
-                                                                        </Form.Item>
-                                                                    ),
-                                                                },
-                                                                {
-                                                                    title: 'Отсрочка',
-                                                                    key: 'paymentDelayDays',
-                                                                    width: 70,
-                                                                    render: (_, record) => (
-                                                                        <Form.Item
-                                                                            name={[record.name, 'paymentDelayDays']}
-                                                                            noStyle
-                                                                            rules={[{ required: true }]}
-                                                                        >
-                                                                            <InputNumber style={{ width: '100%' }} min={0} />
-                                                                        </Form.Item>
-                                                                    ),
-                                                                },
-                                                                {
-                                                                    key: 'actions',
-                                                                    width: 40,
-                                                                    render: (_, record) => (
-                                                                        <Button danger onClick={() => remove(record.name)} icon={<DeleteOutlined />} />
-                                                                    ),
-                                                                },
-                                                            ]}
-                                                            pagination={{ hideOnSinglePage: true }}
-                                                        />
-                                                    )}
-                                                    <Button type="link" onClick={() => add({ receiverId: null, paymentDelayDays: null })}>+ Добавить исключение</Button>
-                                                </Flex>
-                                            )}
-                                        </Form.List>
-                                    </Flex>
-                                )
-                            : null}
-                    </Form.Item>
-                </Form>
-            </Modal>
-
-            <Modal
-                title="Редактировать перевозчика"
-                open={!!editing}
-                onCancel={() => {
-                    setEditing(null);
-                    editForm.resetFields();
-                }}
-                onOk={() => editForm.submit()}
-                okText="Сохранить"
-                cancelText="Отмена"
-                confirmLoading={updateMutation.isPending}
-            >
-                <Form<TransporterFormValues>
-                    form={editForm}
-                    layout="vertical"
-                    onFinish={(values) => {
-                        if (!editing) {
-                            return;
-                        }
-
-                        updateMutation.mutate({
-                            name: values.name.trim(),
-                            paymentDelayDays: editing.type === 'Rail' ? values.paymentDelayDays ?? 0 : null,
-                            paymentDelayExceptions: editing.type === 'Rail'
-                                ? mapDelayExceptionsToPayload(values.paymentDelayExceptions)
-                                : [],
-                        });
-                    }}
-                >
-                    <Form.Item
-                        name="name"
-                        label="Название"
-                        rules={[{ required: true, message: 'Введите название' }]}
-                        style={{ flex: 1 }}
-                        required={false}
-                    >
-                        <Input />
-                    </Form.Item>
-                    <Form.Item label="Тип">
-                        <Tag color={editing?.type === 'Rail' ? 'blue' : 'purple'}>
-                            {editing?.type === 'Rail' ? 'ЖД' : 'Авиа'}
-                        </Tag>
-                    </Form.Item>
-                    {editing?.type === 'Rail' && (
-                        <Flex vertical gap={12}>
-                            <Form.Item
-                                name="paymentDelayDays"
-                                label="Отсрочка, дней"
-                                rules={[{ required: true, message: 'Введите отсрочку' }]}
-                                required={false}
-                            >
-                                <InputNumber min={0} style={{ width: '100%' }} />
-                            </Form.Item>
-                            <Form.List name="paymentDelayExceptions">
-                                {(fields, { add, remove }) => (
-                                    <Flex vertical align="start">
-                                        {fields.length > 0 && (
-                                            <Table
-                                                style={{ width: '100%' }}
-                                                dataSource={fields}
-                                                columns={[
-                                                    {
-                                                        title: 'Получатель',
-                                                        key: 'receiver',
-                                                        render: (_, record) => (
-                                                            <Form.Item
-                                                                name={[record.name, 'receiverId']}
-                                                                noStyle
-                                                                rules={[{ required: true }]}
-                                                            >
-                                                                <Select style={{ width: '100%' }} options={receiverOptions} />
-                                                            </Form.Item>
-                                                        ),
-                                                    },
-                                                    {
-                                                        title: 'Отсрочка',
-                                                        key: 'paymentDelayDays',
-                                                        width: 70,
-                                                        render: (_, record) => (
-                                                            <Form.Item
-                                                                name={[record.name, 'paymentDelayDays']}
-                                                                noStyle
-                                                                rules={[{ required: true }]}
-                                                            >
-                                                                <InputNumber style={{ width: '100%' }} min={0} />
-                                                            </Form.Item>
-                                                        ),
-                                                    },
-                                                    {
-                                                        key: 'actions',
-                                                        width: 40,
-                                                        render: (_, record) => (
-                                                            <Button danger onClick={() => remove(record.name)} icon={<DeleteOutlined />} />
-                                                        ),
-                                                    },
-                                                ]}
-                                                pagination={{ hideOnSinglePage: true }}
-                                            />
-                                        )}
-                                        <Button type="link" onClick={() => add({ receiverId: null, paymentDelayDays: null })}>+ Добавить исключение</Button>
-                                    </Flex>
+                                            <IconEdit aria-hidden />
+                                            Изменить
+                                        </Button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+                {isMobile && (
+                    <div className={styles.mcards}>
+                        {items.map(record => (
+                            <div key={record.id} className={styles.mcard}>
+                                <div className={styles.mcardRow}>
+                                    <span className={styles.mcardId}>{record.name}</span>
+                                    <span className={styles.mcardMeta}>
+                                        {record.type === 'Rail' ? 'ЖД' : 'Авиа'}
+                                    </span>
+                                </div>
+                                {record.type === 'Rail' && (
+                                    <>
+                                        <div className={styles.mcardLine}>
+                                            Отсрочка
+                                            {' '}
+                                            {record.paymentDelayDays ?? 0}
+                                            {' '}
+                                            дн
+                                        </div>
+                                        <div className={styles.mcardLine}>
+                                            Исключения:
+                                            {' '}
+                                            {formatExceptions(record)}
+                                        </div>
+                                    </>
                                 )}
-                            </Form.List>
-                        </Flex>
-                    )}
-                </Form>
-            </Modal>
-        </Flex>
+                                <div className={styles.mcardActions}>
+                                    <Button size="sm" onClick={() => openEdit(record)}>
+                                        <IconEdit aria-hidden />
+                                        Изменить
+                                    </Button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </Panel>
+
+            <Drawer
+                open={drawerOpen}
+                onClose={closeDrawer}
+                title={drawerMode === 'create' ? 'Новый перевозчик' : 'Перевозчик'}
+                footer={(
+                    <div className={styles.drawerFoot}>
+                        <Button onClick={closeDrawer}>Отмена</Button>
+                        <Button variant="primary" disabled={isSaving} onClick={saveTransporter}>
+                            {isSaving ? '…' : (drawerMode === 'create' ? 'Создать' : 'Сохранить')}
+                        </Button>
+                    </div>
+                )}
+            >
+                <Field label="Название" required>
+                    <Input
+                        value={form.name}
+                        placeholder="Название перевозчика"
+                        onChange={e => setForm(prev => ({ ...prev, name: e.target.value }))}
+                    />
+                </Field>
+
+                <Field
+                    label="Тип"
+                    aside={drawerMode === 'edit'
+                        ? (
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12 }}>
+                                    <IconLock aria-hidden />
+                                    после создания не меняется
+                                </span>
+                            )
+                        : undefined}
+                >
+                    {drawerMode === 'edit'
+                        ? (
+                                <span>{editing?.type === 'Rail' ? 'ЖД' : 'Авиа'}</span>
+                            )
+                        : (
+                                <Segmented<TransporterType>
+                                    value={form.type}
+                                    options={[
+                                        { label: 'ЖД', value: 'Rail' },
+                                        { label: 'Авиа', value: 'Avia' },
+                                    ]}
+                                    onChange={type => setForm(prev => ({ ...prev, type }))}
+                                    aria-label="Тип перевозчика"
+                                />
+                            )}
+                </Field>
+
+                {isRailForm
+                    ? (
+                            <>
+                                <Field
+                                    label="Отсрочка по умолчанию"
+                                    hint="Срок оплаты = дата акта + отсрочка. Действует для всех получателей, кроме исключений ниже."
+                                >
+                                    <Affix suffix="дн" suffixIcon className={styles.delayInput}>
+                                        <Input
+                                            className={styles.num}
+                                            inputMode="numeric"
+                                            value={String(form.paymentDelayDays)}
+                                            onChange={e => setForm(prev => ({
+                                                ...prev,
+                                                paymentDelayDays: parseIntSafe(e.target.value),
+                                            }))}
+                                        />
+                                    </Affix>
+                                </Field>
+                                <Field label="Исключения по получателям">
+                                    <div className={styles.ruleStack}>
+                                        {form.paymentDelayExceptions.map((rule, index) => (
+                                            <div key={index} className={styles.rule}>
+                                                <Select
+                                                    options={optionsForRule(index)}
+                                                    value={rule.receiverId}
+                                                    onChange={receiverId => updateException(index, { receiverId })}
+                                                />
+                                                <Affix suffix="дн" suffixIcon>
+                                                    <Input
+                                                        className={styles.num}
+                                                        inputMode="numeric"
+                                                        value={String(rule.paymentDelayDays)}
+                                                        onChange={e => updateException(index, {
+                                                            paymentDelayDays: parseIntSafe(e.target.value),
+                                                        })}
+                                                    />
+                                                </Affix>
+                                                <Button
+                                                    variant="dangerGhost"
+                                                    size="icon"
+                                                    aria-label="Удалить исключение"
+                                                    onClick={() => removeException(index)}
+                                                >
+                                                    <IconTrash />
+                                                </Button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <Button size="sm" style={{ marginTop: 10 }} onClick={addException}>
+                                        <IconPlus aria-hidden />
+                                        Добавить исключение
+                                    </Button>
+                                </Field>
+                            </>
+                        )
+                    : (
+                            <p className={styles.mutedNote}>У авиаперевозчиков нет отсрочки и оплат.</p>
+                        )}
+            </Drawer>
+        </div>
     );
 };

@@ -1,0 +1,97 @@
+.input {
+    height: 36px;
+    width: 100%;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1px solid var(--hm-line-strong);
+    background: var(--hm-surface);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input:hover:not(:disabled) {
+    border-color: #4096ff;
+}
+
+.input:focus {
+    outline: none;
+    border-color: var(--hm-accent);
+    box-shadow: 0 0 0 2px rgba(5, 145, 255, 0.12);
+}
+
+.input:disabled {
+    background: #f5f5f7;
+    color: var(--hm-muted);
+    cursor: not-allowed;
+}
+
+.invalid,
+.invalid:hover {
+    border-color: var(--hm-bad);
+}
+
+.invalid:focus {
+    box-shadow: 0 0 0 2px rgba(212, 32, 44, 0.12);
+}
+
+.textarea {
+    composes: input;
+    height: auto;
+    min-height: 84px;
+    padding: 10px 11px;
+    resize: vertical;
+}
+
+.affix {
+    position: relative;
+    width: 100%;
+}
+
+.pre {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--hm-muted);
+    pointer-events: none;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    line-height: 1;
+    font-size: 14px;
+}
+
+.pre :global(svg) {
+    display: block;
+}
+
+.suf {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    color: var(--hm-muted);
+    z-index: 1;
+}
+
+.sufIcon {
+    right: 11px;
+    pointer-events: none;
+}
+
+.withPre {
+    padding-left: 24px !important;
+}
+
+.withPreWide {
+    padding-left: 34px !important;
+}
+
+.withSuf {
+    padding-right: 32px !important;
+}
+
+.withSufWide {
+    padding-right: 96px !important;
+}

@@ -1,5 +1,5 @@
 import type { ChangeEventHandler, FC } from 'react';
-import { Input, Space } from 'antd';
+import { Affix, IconSearch, Input } from '~ui';
 import styles from './transfer-list-filters.module.css';
 
 interface Props {
@@ -11,13 +11,17 @@ export const TransferListFilters: FC<Props> = ({
     onSearchQueryChange,
     searchQuery,
 }) => (
-    <Space className={styles.filters_container}>
-        <Input
-            placeholder="Поиск по перевозчику, получателю или № накладной"
-            allowClear
-            value={searchQuery}
-            onChange={onSearchQueryChange}
-            className={styles.search_input}
-        />
-    </Space>
+    <div className={styles.filters}>
+        <label className={styles.search}>
+            <Affix widePrefix prefix={<IconSearch aria-hidden />}>
+                <Input
+                    type="search"
+                    placeholder="Поиск по перевозчику, получателю или № накладной"
+                    value={searchQuery ?? ''}
+                    onChange={onSearchQueryChange}
+                    autoComplete="off"
+                />
+            </Affix>
+        </label>
+    </div>
 );

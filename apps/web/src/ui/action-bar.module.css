@@ -1,0 +1,48 @@
+.bar {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    z-index: 30;
+    transform: translate(-50%, 140%);
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 10px 10px 18px;
+    border-radius: 14px;
+    background: rgba(29, 29, 31, 0.86);
+    color: #fff;
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: var(--hm-shadow-lg);
+    transition: transform 0.45s var(--hm-spring), opacity 0.2s;
+}
+
+.show {
+    transform: translate(-50%, 0);
+    opacity: 1;
+}
+
+.bar :global(button:not([data-variant="primary"])) {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: transparent;
+    color: #fff;
+}
+
+@media (max-width: 767px) {
+    .bar {
+        left: 12px;
+        right: 12px;
+        bottom: 78px;
+        transform: translateY(160%);
+    }
+
+    .show {
+        transform: translateY(0);
+    }
+
+    .label {
+        flex: 1;
+        font-size: 13px;
+    }
+}

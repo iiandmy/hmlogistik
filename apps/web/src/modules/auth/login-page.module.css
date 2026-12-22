@@ -4,9 +4,24 @@
     align-items: center;
     justify-content: center;
     padding: 24px;
+    background: var(--hm-bg);
 }
 
 .card {
     width: 100%;
     max-width: 380px;
+}
+
+.form {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
 }

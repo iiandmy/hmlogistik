@@ -1,3 +1,6 @@
-.column_wrapper {
-    max-width: 180px;
+.wrap {
+    white-space: normal;
+    line-height: 1.4;
+    max-width: 220px;
+    font-variant-numeric: tabular-nums;
 }

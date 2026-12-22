@@ -1,7 +1,74 @@
-.navigation_margin {
-    margin-bottom: 16px;
+.crumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    margin-bottom: 12px;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: #1677ff;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
 }
 
-.card_not_found {
+.crumb:hover {
+    text-decoration: underline;
+}
+
+.page {
+    display: flex;
+    flex-direction: column;
+}
+
+.cardNotFound {
     margin-top: 24px;
+}
+
+.skeleton {
+    padding: 24px 0;
+    color: var(--hm-muted);
+}
+
+.notFound {
+    padding: 40px 16px;
+    text-align: center;
+    color: var(--hm-muted);
+}
+
+.notFound b {
+    display: block;
+    color: var(--hm-text);
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.notFoundLink {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--hm-accent);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.notFoundLink:hover {
+    text-decoration: underline;
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-bottom: 16px;
+}
+
+.headTitle {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 700;
 }

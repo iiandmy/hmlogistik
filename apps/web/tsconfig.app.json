@@ -14,7 +14,9 @@
             "~api/*": ["./src/api/*"],
             "~modules/*": ["./src/modules/*"],
             "~utils/*": ["./src/utils/*"],
-            "~components/*": ["./src/components/*"]
+            "~components/*": ["./src/components/*"],
+            "~ui": ["./src/ui/index.ts"],
+            "~ui/*": ["./src/ui/*"]
         },
         "types": ["vite/client"],
         "allowArbitraryExtensions": true,

@@ -1,0 +1,44 @@
+.panel {
+    background: var(--hm-surface);
+    border-radius: var(--hm-radius);
+    box-shadow: var(--hm-shadow-sm);
+    border: 1px solid var(--hm-line);
+    overflow: hidden;
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--hm-line);
+    min-height: 56px;
+}
+
+.title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section {
+    padding: 20px;
+}
+
+.section + .section {
+    border-top: 1px solid var(--hm-line);
+}
+
+.sectionTitle {
+    margin: 0 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--hm-muted);
+}

@@ -1,24 +1,55 @@
+import type { PaymentStatus } from '../payment-status';
+
+export type { PaymentStatus };
+
+export interface TransferPaymentSummaryResponse {
+    status: PaymentStatus;
+    overdueDays: number | null;
+    remaining: number;
+}
+
 export interface TransferPaymentAlertReceiverResponse {
     receiverId: number;
     receiverName: string;
 }
 
-export interface TransferPaymentOverviewReceiverResponse {
+export interface TransferPaymentDebtorResponse {
     receiverId: number;
     receiverName: string;
-    remainingAmount: number | null;
+    debt: number;
+    overdue: number;
+    linesCount: number;
 }
 
 export interface TransferPaymentOverviewItemResponse {
     transferId: number;
     cargo: string;
     transporterName: string;
-    receivers: TransferPaymentOverviewReceiverResponse[];
-    isPaid: boolean;
+    receiverIds: number[];
+    receiverNames: string[];
+    share: number | null;
+    paid: number;
+    remaining: number | null;
+    dueDate: string | null;
+    delayDays: number | null;
+    isDelayException: boolean;
+    status: PaymentStatus;
+    overdueDays: number | null;
+}
+
+export interface TransferPaymentOverviewPagination {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
 }
 
 export interface TransferPaymentOverviewListResponse {
+    debtors: TransferPaymentDebtorResponse[];
+    unassignedDebt: number;
+    overdueTransfersCount: number;
     items: TransferPaymentOverviewItemResponse[];
+    pagination: TransferPaymentOverviewPagination;
 }
 
 export interface TransferPaymentAlertResponse {
@@ -33,6 +64,16 @@ export interface TransferPaymentShareResponse {
     paidAmount: number;
     remainingAmount: number | null;
     isFullyPaid: boolean;
+    delayDays: number;
+    isDelayException: boolean;
+    dueDate: string | null;
+    status: PaymentStatus;
+    overdueDays: number | null;
+}
+
+export interface TransferPaymentUserResponse {
+    id: number;
+    nickname: string;
 }
 
 export interface TransferPaymentEntryResponse {
@@ -42,6 +83,13 @@ export interface TransferPaymentEntryResponse {
     amount: number;
     paidAt: string;
     createdAt: string;
+    createdBy: TransferPaymentUserResponse | null;
+}
+
+export interface TransferPaymentDeletedEntryResponse extends TransferPaymentEntryResponse {
+    deletedAt: string;
+    deletedBy: TransferPaymentUserResponse | null;
+    deletedComment: string | null;
 }
 
 export interface TransferPaymentDetailsResponse {
@@ -57,5 +105,7 @@ export interface TransferPaymentDetailsResponse {
     sharesAssigned: boolean;
     shares: TransferPaymentShareResponse[];
     payments: TransferPaymentEntryResponse[];
+    deletedPayments: TransferPaymentDeletedEntryResponse[];
+    paymentSummary: TransferPaymentSummaryResponse;
     paymentAlert: TransferPaymentAlertResponse;
 }

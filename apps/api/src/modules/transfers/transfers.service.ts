@@ -16,7 +16,10 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../providers/prisma/prisma.service';
 import { FilesService } from '../files/files.service';
-import { TransferPaymentDetailsService } from '../transfer-payment-details/transfer-payment-details.service';
+import {
+    paymentDetailsInclude,
+    TransferPaymentDetailsService,
+} from '../transfer-payment-details/transfer-payment-details.service';
 
 const SORTABLE_COLUMNS: Record<string, string> = {
     createdAt: 'createdAt',
@@ -47,6 +50,8 @@ export class TransfersService {
             throw new BadRequestException('Transfer transporter must be Rail');
         }
 
+        const paymentDetails = this.transferPaymentDetailsService.mapTransferToPaymentDetailsResponse(row);
+
         return {
             id: Number(row.id),
             createdAt: row.createdAt?.toISOString() ?? null,
@@ -54,7 +59,7 @@ export class TransfersService {
             declarationDate: row.declarationDate?.toISOString() ?? null,
             actDate: row.actDate?.toISOString() ?? null,
             ...this.transferPaymentDetailsService.getEditability(row),
-            paymentAlert: this.transferPaymentDetailsService.mapTransferToPaymentDetailsResponse(row).paymentAlert,
+            paymentSummary: paymentDetails.paymentSummary,
             legacyTransporter: this.normalizeLegacyValue(row.transporter),
             legacyReceiver: this.normalizeLegacyValue(row.receiver),
             transporter: {
@@ -108,11 +113,13 @@ export class TransfersService {
     async findAll(query: QueryTransfersDto): Promise<PaginatedTransfersResponse> {
         const page = query.page ?? DEFAULT_PAGE;
         const limit = Math.min(query.limit ?? DEFAULT_LIMIT, MAX_LIMIT);
+        const hasExplicitSort = Boolean(query.sortBy);
         const sortBy = query.sortBy ?? 'createdAt';
         const order = query.order ?? 'desc';
         const searchQuery = query.q?.trim().replaceAll(/[,()]/g, ' ') ?? '';
         const priceMin = query.priceMin;
         const priceMax = query.priceMax;
+        const paymentFilter = query.payment;
 
         if (
             priceMin !== undefined
@@ -157,6 +164,13 @@ export class TransfersService {
             };
         }
 
+        if (query.delivery === 'transit') {
+            where.shippedAt = null;
+        }
+        else if (query.delivery === 'delivered') {
+            where.shippedAt = { not: null };
+        }
+
         const include = {
             transporterRecord: {
                 include: {
@@ -171,26 +185,49 @@ export class TransfersService {
                 orderBy: { receiver: { name: 'asc' as const } },
             },
             paymentDetails: {
-                include: {
-                    shares: {
-                        include: {
-                            receiver: true,
-                        },
-                    },
-                    payments: {
-                        include: {
-                            receiver: true,
-                        },
-                    },
-                },
+                include: paymentDetailsInclude,
             },
         } satisfies Prisma.TransferInclude;
+
+        const orderBy = hasExplicitSort
+            ? { [sortColumn]: { sort: isAscending ? 'asc' as const : 'desc' as const, nulls: 'last' as const } }
+            : { id: 'desc' as const };
+
+        if (paymentFilter) {
+            const rows = await this.prisma.transfer.findMany({
+                where,
+                include,
+                orderBy,
+            });
+            const filtered = rows
+                .map(row => this.mapRowToResponse(row))
+                .filter((item) => {
+                    if (paymentFilter === 'overdue') {
+                        return item.paymentSummary.status === 'overdue';
+                    }
+
+                    return item.paymentSummary.status !== 'paid';
+                });
+            const total = filtered.length;
+            const items = filtered.slice(skip, skip + limit);
+            const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
+
+            return {
+                items,
+                pagination: {
+                    page,
+                    limit,
+                    total,
+                    totalPages,
+                },
+            };
+        }
 
         const [rows, total] = await Promise.all([
             this.prisma.transfer.findMany({
                 where,
                 include,
-                orderBy: { [sortColumn]: isAscending ? 'asc' : 'desc' },
+                orderBy,
                 skip,
                 take: limit,
             }),
@@ -228,18 +265,7 @@ export class TransfersService {
                     orderBy: { receiver: { name: 'asc' } },
                 },
                 paymentDetails: {
-                    include: {
-                        shares: {
-                            include: {
-                                receiver: true,
-                            },
-                        },
-                        payments: {
-                            include: {
-                                receiver: true,
-                            },
-                        },
-                    },
+                    include: paymentDetailsInclude,
                 },
             },
         });
@@ -254,7 +280,7 @@ export class TransfersService {
         return response;
     }
 
-    async create(dto: CreateTransferDto, files: UploadedFile[]): Promise<void> {
+    async create(dto: CreateTransferDto, files: UploadedFile[]): Promise<{ id: number }> {
         const validationError = this.filesService.validateFiles(files);
         if (validationError) {
             throw new BadRequestException(validationError);
@@ -300,6 +326,8 @@ export class TransfersService {
                 .catch(() => {});
             throw error;
         }
+
+        return { id: transferId };
     }
 
     async update(
@@ -312,18 +340,7 @@ export class TransfersService {
             where: { id },
             include: {
                 paymentDetails: {
-                    include: {
-                        shares: {
-                            include: {
-                                receiver: true,
-                            },
-                        },
-                        payments: {
-                            include: {
-                                receiver: true,
-                            },
-                        },
-                    },
+                    include: paymentDetailsInclude,
                 },
             },
         });

@@ -1,5 +1,5 @@
 import type { TransferFile } from '@hmlogistik/database';
-import type { TransferPaymentAlertDto } from '~api/transfer-payment-details';
+import type { TransferPaymentSummaryDto } from '~api/transfer-payment-details';
 
 export type TransferFileDto = Omit<TransferFile, 'id' | 'transferId' | 'sizeBytes' | 'createdAt' | 'transfer'> & {
     id: number;
@@ -35,7 +35,7 @@ export interface TransferDto {
     actDate: string | null;
     isReceiversEditable: boolean;
     isPriceEditable: boolean;
-    paymentAlert: TransferPaymentAlertDto;
+    paymentSummary: TransferPaymentSummaryDto;
     legacyTransporter: string | null;
     legacyReceiver: string | null;
     transporter: TransferTransporterDto;
@@ -67,6 +67,12 @@ export interface GetTransfersParams {
     sortBy?: 'createdAt' | 'shippedAt';
     order?: 'asc' | 'desc';
     q?: string;
+    delivery?: 'transit' | 'delivered';
+    payment?: 'unpaid' | 'overdue';
+}
+
+export interface CreateTransferResponse {
+    id: number;
 }
 
 export interface GetTransfersResponse {

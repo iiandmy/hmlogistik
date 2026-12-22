@@ -1,0 +1,56 @@
+.scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(0, 0, 0, 0.32);
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+
+.scrimShow {
+    opacity: 1;
+}
+
+.dialog {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    z-index: 61;
+    width: min(440px, calc(100vw - 32px));
+    background: var(--hm-surface);
+    border-radius: 16px;
+    box-shadow: var(--hm-shadow-lg);
+    padding: 22px;
+    transform: translate(-50%, -50%) scale(0.96);
+    opacity: 0;
+    transition:
+        transform 0.4s var(--hm-spring),
+        opacity 0.18s;
+}
+
+.dialogShow {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+}
+
+.title {
+    margin: 0 0 6px;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+}
+
+.description {
+    margin: 0 0 14px;
+    color: var(--hm-muted);
+}
+
+.body {
+    margin-bottom: 4px;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+}

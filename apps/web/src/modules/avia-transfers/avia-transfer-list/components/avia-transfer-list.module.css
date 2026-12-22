@@ -1,0 +1,118 @@
+.loading {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.error {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(212, 32, 44, 0.25);
+    background: rgba(212, 32, 44, 0.06);
+    color: var(--hm-bad);
+    font-size: 14px;
+}
+
+.num {
+    font-variant-numeric: tabular-nums;
+}
+
+.muted {
+    color: var(--hm-muted);
+}
+
+.dash {
+    color: var(--hm-faint, #aeaeb2);
+}
+
+.wrapCell {
+    white-space: normal;
+    min-width: 120px;
+    max-width: 200px;
+}
+
+.cargoCell {
+    white-space: normal;
+    min-width: 160px;
+    max-width: 220px;
+}
+
+.sortable {
+    cursor: pointer;
+    user-select: none;
+}
+
+.sortable:hover {
+    color: var(--hm-text);
+}
+
+.arr {
+    opacity: 0.35;
+    margin-left: 3px;
+}
+
+.sorted .arr {
+    opacity: 1;
+    color: var(--hm-accent);
+}
+
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 14px 4px;
+}
+
+.pagerMeta {
+    font-size: 13px;
+    color: var(--hm-muted);
+    margin-right: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.mcard {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 14px 16px;
+    border: 0;
+    border-bottom: 1px solid var(--hm-line);
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.mcard:hover {
+    background: #f9f9fb;
+}
+
+.mcardId {
+    font-weight: 600;
+    color: var(--hm-accent);
+}
+
+.mcardRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.mcardMain {
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.mcardLine {
+    font-size: 13px;
+    color: var(--hm-muted);
+}
+
+.mcardMeta {
+    font-size: 12px;
+    color: var(--hm-faint, #aeaeb2);
+    margin-top: 4px;
+}

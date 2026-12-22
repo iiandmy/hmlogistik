@@ -1,46 +1,216 @@
-.layout {
+.app {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
     min-height: 100vh;
 }
 
-.sider {
-    height: 100vh;
+.side {
+    background: var(--hm-side);
+    border-right: 1px solid var(--hm-line);
+    padding: 20px 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     position: sticky;
     top: 0;
-    background: #ffffff;
-    border-right: 1px solid #f0f0f0;
+    height: 100vh;
+    align-self: start;
 }
 
-.siderInner {
-    height: 100%;
+.brand {
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+    padding: 0 10px 14px;
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
-.footer {
-    display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: 8px;
-    padding: 12px 16px 20px;
 }
 
-.logo {
-    padding: 20px 16px 12px;
-    font-size: 18px;
+.brandMark {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #1677ff, #69a8ff);
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.sideLabel {
+    font-size: 11px;
     font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--hm-faint);
+    padding: 14px 10px 6px;
 }
 
-.menu {
-    border-inline-end: none !important;
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 0;
+    background: transparent;
+    color: #3a3a3c;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    transition: background 0.15s;
+}
+
+.nav:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.navActive {
+    background: var(--hm-surface);
+    box-shadow: var(--hm-shadow-sm);
+    color: var(--hm-text);
+}
+
+.nav:disabled {
+    color: var(--hm-faint);
+    cursor: default;
+}
+
+.navIcon {
+    display: grid;
+    place-items: center;
+    width: 18px;
+}
+
+.navLabel {
+    flex: 1;
+}
+
+.count {
+    margin-left: auto;
+    min-width: 20px;
+    padding: 0 6px;
+    height: 20px;
+    border-radius: 10px;
+    background: var(--hm-bad);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+}
+
+.soon {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--hm-faint);
+}
+
+.sideFoot {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border-top: 1px solid var(--hm-line);
+}
+
+.avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #d1d1d6;
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.userName {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 .content {
-    margin: 24px 36px;
+    padding: 20px 28px 120px;
 }
 
-@media (max-width: 991px) {
+.tabbar {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .app {
+        grid-template-columns: 1fr;
+    }
+
+    .side {
+        display: none;
+    }
+
     .content {
-        margin: 0 20px;
-        padding: 20px 0;
+        padding: 12px 12px 110px;
+    }
+
+    .tabbar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 35;
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+        background: rgba(250, 250, 252, 0.8);
+        border-top: 1px solid var(--hm-line);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        backdrop-filter: blur(20px) saturate(180%);
+    }
+
+    .tab {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--hm-muted);
+        padding: 4px 0;
+        position: relative;
+        border: 0;
+        background: none;
+        cursor: pointer;
+    }
+
+    .tabActive {
+        color: var(--hm-accent);
+    }
+
+    .tabDot {
+        position: absolute;
+        top: 0;
+        left: calc(50% + 8px);
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: 8px;
+        background: var(--hm-bad);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
     }
 }
