@@ -1,0 +1,109 @@
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 1px solid var(--hm-line-strong);
+    background: var(--hm-surface);
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+        transform 0.1s ease-out,
+        background 0.15s,
+        opacity 0.15s,
+        border-color 0.15s,
+        color 0.15s;
+}
+
+.btn:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.btn:hover:not(:disabled) {
+    border-color: var(--hm-accent);
+    color: var(--hm-accent);
+}
+
+.btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.primary {
+    background: var(--hm-accent);
+    border-color: var(--hm-accent);
+    color: #fff;
+}
+
+.primary:hover:not(:disabled) {
+    background: #4096ff;
+    border-color: #4096ff;
+    color: #fff;
+}
+
+.ghost {
+    border-color: transparent;
+    background: transparent;
+}
+
+.ghost:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: transparent;
+    color: inherit;
+}
+
+.danger {
+    background: var(--hm-bad);
+    border-color: var(--hm-bad);
+    color: #fff;
+}
+
+.danger:hover:not(:disabled) {
+    background: #e5414c;
+    border-color: #e5414c;
+    color: #fff;
+}
+
+.dangerGhost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--hm-muted);
+}
+
+.dangerGhost:hover:not(:disabled) {
+    background: var(--hm-bad-bg);
+    border-color: transparent;
+    color: var(--hm-bad);
+}
+
+.sm {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 13px;
+    border-radius: 7px;
+}
+
+.icon {
+    width: 28px;
+    padding: 0;
+}
+
+.link {
+    color: var(--hm-accent);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    padding: 0;
+    font-weight: 500;
+    height: auto;
+}
+
+.link:hover:not(:disabled) {
+    text-decoration: underline;
+    border-color: transparent;
+    color: var(--hm-accent);
+}

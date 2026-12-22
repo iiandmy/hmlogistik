@@ -1,5 +1,5 @@
 import type { TransferFileResponse } from '../../files/interfaces/transfer-file-response.interface';
-import type { TransferPaymentAlertResponse } from '../../transfer-payment-details/interfaces/transfer-payment-details-response.interface';
+import type { TransferPaymentSummaryResponse } from '../../transfer-payment-details/interfaces/transfer-payment-details-response.interface';
 
 export interface TransferReceiverResponse {
     id: number;
@@ -28,7 +28,7 @@ export interface TransferResponse {
     actDate: string | null;
     isReceiversEditable: boolean;
     isPriceEditable: boolean;
-    paymentAlert: TransferPaymentAlertResponse;
+    paymentSummary: TransferPaymentSummaryResponse;
     legacyTransporter: string | null;
     legacyReceiver: string | null;
     transporter: TransferTransporterResponse;

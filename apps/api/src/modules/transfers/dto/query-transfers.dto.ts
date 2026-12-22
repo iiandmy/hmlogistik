@@ -46,4 +46,14 @@ export class QueryTransfersDto {
     @Type(() => Number)
     @IsNumber()
     priceMax?: number;
+
+    @IsOptional()
+    @IsString()
+    @IsIn(['transit', 'delivered'])
+    delivery?: 'transit' | 'delivered';
+
+    @IsOptional()
+    @IsString()
+    @IsIn(['unpaid', 'overdue'])
+    payment?: 'unpaid' | 'overdue';
 }

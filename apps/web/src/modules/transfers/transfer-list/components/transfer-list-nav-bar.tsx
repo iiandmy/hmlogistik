@@ -1,22 +1,22 @@
 import type { FC } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { Button, Flex, Typography } from 'antd';
+import { Button, IconPlus } from '~ui';
 import styles from './transfer-list-nav-bar.module.css';
 
 export const TransferListNavBar: FC = () => {
     const navigate = useNavigate();
 
     return (
-        <Flex justify="space-between" align="center">
-            <Typography.Title style={{ margin: 0 }}>Отправки</Typography.Title>
+        <header className={styles.bar}>
+            <h1 className={styles.title}>ЖД-отправки</h1>
             <Button
+                variant="primary"
+                className={styles.createButton}
                 onClick={() => navigate({ to: '/transfers/create' })}
-                type="primary"
-                size="large"
-                className={styles.create_button}
             >
-                Создать
+                <IconPlus aria-hidden />
+                <span className={styles.createLabel}>Новая ЖД</span>
             </Button>
-        </Flex>
+        </header>
     );
 };

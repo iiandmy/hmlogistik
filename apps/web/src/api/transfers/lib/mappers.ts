@@ -28,8 +28,5 @@ export const mapTransferDtoToForm = (dto: TransferDto): { transfer: TransferForm
 export const mapTransferDtoToDatasource = (dto: TransferDto): TransferDatasource => ({
     ...dto,
     key: dto.id,
-    container: dto.container,
-    createdAt: dto.createdAt ? dayjs(dto.createdAt).format('DD/MM/YYYY') : null,
-    shippedAt: dto.shippedAt ? dayjs(dto.shippedAt).format('DD/MM/YYYY') : null,
     shouldShowShippedAlert: !!dto.shippedAt,
 });

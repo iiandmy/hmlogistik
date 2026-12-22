@@ -15,6 +15,18 @@ export const transferPaymentDetailsApi = {
         if (params.status) {
             searchParams.set('status', params.status);
         }
+        if (params.receiverId) {
+            searchParams.set('receiverId', String(params.receiverId));
+        }
+        if (params.q) {
+            searchParams.set('q', params.q);
+        }
+        if (params.page) {
+            searchParams.set('page', String(params.page));
+        }
+        if (params.limit) {
+            searchParams.set('limit', String(params.limit));
+        }
 
         const query = searchParams.toString();
         const response = await apiFetch(
@@ -54,6 +66,47 @@ export const transferPaymentDetailsApi = {
 
         if (!response.ok) {
             throw new Error(await getResponseErrorMessage(response, 'Не удалось обновить данные об оплате'));
+        }
+
+        return response.json() as Promise<TransferPaymentDetailsDto>;
+    },
+
+    async softDeletePayment(
+        transferId: string,
+        paymentId: number,
+        comment?: string,
+    ): Promise<TransferPaymentDetailsDto> {
+        const response = await apiFetch(
+            `${TRANSFER_PAYMENT_DETAILS_ENDPOINT}/${transferId}/payments/${paymentId}`,
+            {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ comment }),
+            },
+        );
+
+        if (!response.ok) {
+            throw new Error(await getResponseErrorMessage(response, 'Не удалось удалить выплату'));
+        }
+
+        return response.json() as Promise<TransferPaymentDetailsDto>;
+    },
+
+    async restorePayment(
+        transferId: string,
+        paymentId: number,
+    ): Promise<TransferPaymentDetailsDto> {
+        const response = await apiFetch(
+            `${TRANSFER_PAYMENT_DETAILS_ENDPOINT}/${transferId}/payments/${paymentId}/restore`,
+            {
+                method: 'POST',
+            },
+        );
+
+        if (!response.ok) {
+            throw new Error(await getResponseErrorMessage(response, 'Не удалось вернуть выплату'));
         }
 
         return response.json() as Promise<TransferPaymentDetailsDto>;

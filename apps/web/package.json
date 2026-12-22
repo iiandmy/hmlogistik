@@ -12,13 +12,10 @@
         "typecheck": "yarn tsc --noEmit"
     },
     "dependencies": {
-        "@ant-design/colors": "^8.0.1",
-        "@ant-design/icons": "6.x",
         "@hmlogistik/database": "*",
         "@tanstack/react-query": "^5.101.3",
         "@tanstack/react-router": "^1.170.18",
         "@tanstack/react-router-devtools": "^1.167.0",
-        "antd": "^6.5.1",
         "dayjs": "^1.11.21",
         "react": "^19.2.7",
         "react-dom": "^19.2.7",

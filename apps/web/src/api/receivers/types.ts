@@ -1,6 +1,8 @@
 export interface ReceiverDto {
     id: number;
     name: string;
+    transfersCount: number;
+    debt: number;
     createdAt: string;
     updatedAt: string;
 }

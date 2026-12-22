@@ -10,6 +10,7 @@ export { mapTransferDtoToDatasource, mapTransferDtoToForm } from './lib/mappers'
 export type {
     CreateTransferInput,
     CreateTransferPayload,
+    CreateTransferResponse,
     GetTransferByIdResponse,
     GetTransfersParams,
     GetTransfersResponse,

@@ -1,0 +1,28 @@
+.st {
+    white-space: nowrap;
+}
+
+.bad {
+    color: var(--hm-bad);
+    font-weight: 600;
+}
+
+.bad::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    margin-right: 6px;
+    vertical-align: 2px;
+}
+
+.mute {
+    color: var(--hm-muted);
+}
+
+.ok {
+    color: var(--hm-ok);
+    font-weight: 500;
+}

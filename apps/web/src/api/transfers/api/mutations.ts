@@ -1,12 +1,12 @@
 import type { UseMutationOptions, UseMutationResult } from '@tanstack/react-query';
-import type { CreateTransferInput, UpdateTransferInput } from '../types';
+import type { CreateTransferInput, CreateTransferResponse, UpdateTransferInput } from '../types';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { transfersApi } from './client';
 import { transferKeys } from './queryKeys';
 
 export const useCreateTransfer = (
-    options?: UseMutationOptions<void, Error, CreateTransferInput>,
-): UseMutationResult<void, Error, CreateTransferInput> => {
+    options?: UseMutationOptions<CreateTransferResponse, Error, CreateTransferInput>,
+): UseMutationResult<CreateTransferResponse, Error, CreateTransferInput> => {
     const queryClient = useQueryClient();
 
     return useMutation({

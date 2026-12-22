@@ -1,32 +1,34 @@
-import type { FC } from 'react';
+import type { FC, FormEvent } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { App, Button, Card, Form, Input, Typography } from 'antd';
 import { useState } from 'react';
 import { authApi, authKeys } from '~api/auth';
 import { queryClient } from '~app/query-client';
+import { Button, Field, Input, Panel, useToast } from '~ui';
 import styles from './login-page.module.css';
 
-interface LoginFormValues {
-    nickname: string;
-    password: string;
-}
-
 export const LoginPage: FC = () => {
-    const { message } = App.useApp();
+    const toast = useToast();
     const navigate = useNavigate();
+    const [nickname, setNickname] = useState('');
+    const [password, setPassword] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const onFinish = async (values: LoginFormValues): Promise<void> => {
-        setIsSubmitting(true);
+    const onSubmit = async (event: FormEvent): Promise<void> => {
+        event.preventDefault();
+        if (!nickname.trim() || !password) {
+            toast.show('Введите ник и пароль');
+            return;
+        }
 
+        setIsSubmitting(true);
         try {
-            const user = await authApi.login(values);
+            const user = await authApi.login({ nickname: nickname.trim(), password });
             queryClient.setQueryData(authKeys.me, user);
             await navigate({ to: '/transfers' });
         }
         catch (error) {
             const text = error instanceof Error ? error.message : 'Неверный ник или пароль';
-            message.error(text);
+            toast.show(text);
         }
         finally {
             setIsSubmitting(false);
@@ -35,33 +37,29 @@ export const LoginPage: FC = () => {
 
     return (
         <div className={styles.page}>
-            <Card className={styles.card}>
-                <Typography.Title level={3}>Вход</Typography.Title>
-                <Form<LoginFormValues>
-                    layout="vertical"
-                    onFinish={(values) => {
-                        void onFinish(values);
-                    }}
-                >
-                    <Form.Item
-                        name="nickname"
-                        label="Ник"
-                        rules={[{ required: true, message: 'Введите ник' }]}
-                    >
-                        <Input autoComplete="username" />
-                    </Form.Item>
-                    <Form.Item
-                        name="password"
-                        label="Пароль"
-                        rules={[{ required: true, message: 'Введите пароль' }]}
-                    >
-                        <Input.Password autoComplete="current-password" />
-                    </Form.Item>
-                    <Button type="primary" htmlType="submit" block loading={isSubmitting}>
-                        Войти
+            <Panel className={styles.card}>
+                <form className={styles.form} onSubmit={(event) => { void onSubmit(event); }}>
+                    <h1 className={styles.title}>Вход</h1>
+                    <Field label="Ник" required>
+                        <Input
+                            autoComplete="username"
+                            value={nickname}
+                            onChange={event => setNickname(event.target.value)}
+                        />
+                    </Field>
+                    <Field label="Пароль" required>
+                        <Input
+                            type="password"
+                            autoComplete="current-password"
+                            value={password}
+                            onChange={event => setPassword(event.target.value)}
+                        />
+                    </Field>
+                    <Button type="submit" variant="primary" disabled={isSubmitting} style={{ width: '100%' }}>
+                        {isSubmitting ? 'Входим…' : 'Войти'}
                     </Button>
-                </Form>
-            </Card>
+                </form>
+            </Panel>
         </div>
     );
 };

@@ -1,0 +1,53 @@
+.field {
+    display: flex;
+    flex-direction: column;
+}
+
+.label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.req {
+    color: var(--hm-bad);
+}
+
+.aside {
+    margin-left: auto;
+    font-weight: 400;
+}
+
+.hint {
+    font-size: 12px;
+    color: var(--hm-muted);
+    margin-top: 6px;
+}
+
+.hintStrong {
+    color: var(--hm-text);
+    font-weight: 600;
+}
+
+.hintException {
+    color: #b26b00;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 575px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}

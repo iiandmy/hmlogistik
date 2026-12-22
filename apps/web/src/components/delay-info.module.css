@@ -1,0 +1,82 @@
+.wrap {
+    display: inline-flex;
+    vertical-align: middle;
+}
+
+.info {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin-left: 4px;
+    border: 0;
+    background: none;
+    color: var(--hm-faint, #aeaeb2);
+    cursor: help;
+    border-radius: 50%;
+    padding: 0;
+    vertical-align: -3px;
+}
+
+.info:hover,
+.info:focus-visible {
+    color: var(--hm-text);
+    outline: none;
+}
+
+.infoException {
+    color: #b26b00;
+}
+
+.tip {
+    position: fixed;
+    z-index: 90;
+    width: max-content;
+    max-width: 280px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(29, 29, 31, 0.94);
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.45;
+    box-shadow: var(--hm-shadow-lg);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+        opacity 0.12s,
+        transform 0.25s var(--hm-spring, cubic-bezier(0.34, 1.2, 0.64, 1));
+}
+
+.tipBelow {
+    transform: translateY(-4px);
+}
+
+.tipOpen {
+    opacity: 1;
+    transform: none;
+}
+
+.tipTitle {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.tipRow {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 4px;
+}
+
+.tipException {
+    color: #ffd479;
+}
+
+.tipMeta {
+    display: block;
+    margin-top: 6px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 12px;
+}

@@ -1,21 +1,25 @@
-import type { UploadFile } from 'antd';
 import type { FC } from 'react';
 import type { AviaTransferFormValues } from '~api/avia-transfers';
-import { LeftOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from '@tanstack/react-router';
-import { App, Button, Card, Empty, Flex, Form, Skeleton, Tooltip, Typography } from 'antd';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { mapAviaTransferFormToPayload, useUpdateAviaTransfer } from '~api/avia-transfers';
 import { useReceiversList } from '~api/receivers';
 import { useTransportersList } from '~api/transporters';
-import { AviaTransferForm } from '~components/avia-transfer-form';
+import {
+    AviaTransferForm,
+    type AviaTransferFormFileItem,
+    type AviaTransferFormHandle,
+} from '~components/avia-transfer-form';
+import { UnsavedChangesBar } from '~components/unsaved-changes-bar';
 import { formatId } from '~utils/lib/format-id';
+import { IconBack, Panel, useToast } from '~ui';
 import styles from './edit-avia-transfer-page.module.css';
 import { useAviaTransfer } from './hooks/use-avia-transfer';
 
 export const EditAviaTransferPage: FC = () => {
     const navigate = useNavigate();
-    const { message } = App.useApp();
+    const toast = useToast();
+    const formRef = useRef<AviaTransferFormHandle>(null);
     const { id } = useParams({ from: '/avia-transfers/$id' });
 
     const {
@@ -26,12 +30,10 @@ export const EditAviaTransferPage: FC = () => {
     } = useAviaTransfer(id);
     const [error, setError] = useState<string | null>(null);
     const [isDirty, setIsDirty] = useState(false);
-    const [newFiles, setNewFiles] = useState<UploadFile[]>([]);
+    const [newFiles, setNewFiles] = useState<AviaTransferFormFileItem[]>([]);
     const [removedFileIds, setRemovedFileIds] = useState<number[]>([]);
     const { data: transportersData } = useTransportersList({ type: 'Avia' });
     const { data: receiversData } = useReceiversList();
-
-    const [transferForm] = Form.useForm<AviaTransferFormValues>();
 
     const handleEditTransferError = (): void => {
         setError('Ошибка при редактировании отправки авиа');
@@ -39,8 +41,10 @@ export const EditAviaTransferPage: FC = () => {
 
     const handleEditTransferSuccess = (): void => {
         setError(null);
-        message.success('Отправка авиа успешно отредактирована');
-        navigate({ to: '/avia-transfers' });
+        toast.show('Отправка авиа успешно отредактирована');
+        setIsDirty(false);
+        setNewFiles([]);
+        setRemovedFileIds([]);
     };
 
     const { mutate, isPending } = useUpdateAviaTransfer(
@@ -53,18 +57,15 @@ export const EditAviaTransferPage: FC = () => {
 
     const existingFileList = useMemo(() => transferFiles
         .filter(file => !removedFileIds.includes(file.id))
-        .map((file): UploadFile => ({
+        .map((file): AviaTransferFormFileItem => ({
             uid: `existing-${file.id}`,
             name: file.originalName,
-            status: 'done',
             url: file.downloadUrl,
-            type: file.mimeType,
-            size: file.sizeBytes,
         })), [removedFileIds, transferFiles]);
 
     const fileList = useMemo(() => [...existingFileList, ...newFiles], [existingFileList, newFiles]);
 
-    const onFileRemove = (file: UploadFile): void => {
+    const onFileRemove = (file: AviaTransferFormFileItem): void => {
         if (file.uid.startsWith('existing-')) {
             const fileId = Number(file.uid.replace('existing-', ''));
             if (Number.isFinite(fileId) && fileId > 0) {
@@ -73,13 +74,14 @@ export const EditAviaTransferPage: FC = () => {
         }
     };
 
-    const onFileListChange = (nextFileList: UploadFile[]): void => {
+    const onFileListChange = (nextFileList: AviaTransferFormFileItem[]): void => {
         setNewFiles(nextFileList.filter(file => !file.uid.startsWith('existing-')));
+        setIsDirty(true);
     };
 
     const onEditTransfer = (values: AviaTransferFormValues): void => {
         setError(null);
-        const files = newFiles.flatMap(file => (file.originFileObj ? [file.originFileObj as File] : []));
+        const files = newFiles.flatMap(file => (file.file ? [file.file] : []));
 
         mutate({
             payload: mapAviaTransferFormToPayload(values),
@@ -88,39 +90,52 @@ export const EditAviaTransferPage: FC = () => {
         });
     };
 
-    const hasErrors = Object.values(transferForm.getFieldsError()).some(field => field.errors.length > 0);
     const hasChanges = isDirty || newFiles.length > 0 || removedFileIds.length > 0;
 
+    const resetForm = (): void => {
+        if (!transfer) {
+            return;
+        }
+
+        formRef.current?.reset(transfer);
+        setIsDirty(false);
+        setNewFiles([]);
+        setRemovedFileIds([]);
+        setError(null);
+    };
+
     return (
-        <Flex vertical>
-            <Flex align="center" className={styles.navigation_margin}>
-                <Button type="default" onClick={() => navigate({ to: '/avia-transfers' })}>
-                    <LeftOutlined />
-                    <Typography.Text>Назад</Typography.Text>
-                </Button>
-            </Flex>
+        <div className={styles.page}>
+            <button type="button" onClick={() => navigate({ to: '/avia-transfers' })} className={styles.crumb}>
+                <IconBack aria-hidden />
+                Отправки авиа
+            </button>
             {isLoading && (
-                <Skeleton
-                    active
-                    paragraph={{ rows: 6 }}
-                />
+                <div className={styles.skeleton} aria-busy>
+                    Загрузка…
+                </div>
             )}
             {!isLoading && (isError || !transfer) && (
-                <Card className={styles.card_not_found}>
-                    <Empty
-                        description="Не найдено"
-                    />
-                </Card>
+                <Panel className={styles.cardNotFound}>
+                    <div className={styles.notFound}>
+                        <b>Отправка не найдена</b>
+                        <button type="button" className={styles.notFoundLink} onClick={() => navigate({ to: '/avia-transfers' })}>
+                            К списку авиа
+                        </button>
+                    </div>
+                </Panel>
             )}
             {!isLoading && transfer && (
                 <>
-                    <Typography.Title>
-                        Отправка
-                        {' '}
-                        {formatId(transfer.id, 'А')}
-                    </Typography.Title>
+                    <div className={styles.head}>
+                        <h2 className={styles.headTitle}>
+                            Отправка
+                            {' '}
+                            {formatId(transfer.id, 'А')}
+                        </h2>
+                    </div>
                     <AviaTransferForm
-                        form={transferForm}
+                        ref={formRef}
                         initialValues={transfer}
                         onFinish={onEditTransfer}
                         error={error}
@@ -131,24 +146,14 @@ export const EditAviaTransferPage: FC = () => {
                         transporters={transportersData?.items ?? []}
                         receivers={receiversData?.items ?? []}
                     />
-                    <Flex gap={8}>
-                        <Tooltip
-                            title={hasErrors ? 'Исправьте ошибки в форме' : 'Внесите изменение, чтобы сохранить'}
-                            trigger={hasChanges && !hasErrors ? [] : ['hover']}
-                        >
-                            <Button
-                                disabled={!hasChanges || hasErrors}
-                                loading={isPending}
-                                type="primary"
-                                onClick={() => transferForm.submit()}
-                            >
-                                Сохранить
-                            </Button>
-                        </Tooltip>
-                        <Button type="default" onClick={() => navigate({ to: '/avia-transfers' })}>Отменить</Button>
-                    </Flex>
+                    <UnsavedChangesBar
+                        dirty={hasChanges}
+                        saving={isPending}
+                        onReset={resetForm}
+                        onSave={() => formRef.current?.submit()}
+                    />
                 </>
             )}
-        </Flex>
+        </div>
     );
 };

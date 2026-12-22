@@ -1,23 +1,26 @@
-import type { UploadFile } from 'antd';
 import type { FC } from 'react';
 import type { TransferFormValues } from '~utils/types/types';
-import { LeftOutlined } from '@ant-design/icons';
 import { useNavigate } from '@tanstack/react-router';
-import { App, Button, Flex, Form, Typography } from 'antd';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useReceiversList } from '~api/receivers';
 import { useCreateTransfer } from '~api/transfers';
 import { useTransportersList } from '~api/transporters';
-import { TransferForm } from '~components/transfer-form';
+import {
+    TransferForm,
+    type TransferFormFileItem,
+    type TransferFormHandle,
+} from '~components/transfer-form';
+import { UnsavedChangesBar } from '~components/unsaved-changes-bar';
+import { IconBack, useToast } from '~ui';
 import styles from './create-transfer-page.module.css';
 
 export const CreateTransferPage: FC = () => {
     const navigate = useNavigate();
-    const { message } = App.useApp();
+    const toast = useToast();
+    const formRef = useRef<TransferFormHandle>(null);
 
-    const [transferForm] = Form.useForm<TransferFormValues>();
     const [error, setError] = useState<string | null>(null);
-    const [fileList, setFileList] = useState<UploadFile[]>([]);
+    const [fileList, setFileList] = useState<TransferFormFileItem[]>([]);
     const { data: transportersData } = useTransportersList({ type: 'Rail' });
     const { data: receiversData } = useReceiversList();
 
@@ -25,10 +28,13 @@ export const CreateTransferPage: FC = () => {
         setError('Ошибка при создании отправки');
     };
 
-    const handleCreateTransferSuccess = (): void => {
+    const handleCreateTransferSuccess = (result: { id: number }): void => {
         setError(null);
-        message.success('Отправка успешно создана');
-        navigate({ to: '/transfers' });
+        toast.show('Отправка успешно создана');
+        void navigate({
+            to: '/transfers',
+            state: { highlightId: result.id },
+        });
     };
 
     const { mutate, isPending } = useCreateTransfer({
@@ -38,8 +44,7 @@ export const CreateTransferPage: FC = () => {
 
     const onCreateTransfer = (transfer: TransferFormValues): void => {
         setError(null);
-        const files = fileList
-            .flatMap(file => (file.originFileObj ? [file.originFileObj as File] : []));
+        const files = fileList.flatMap(file => (file.file ? [file.file] : []));
 
         mutate({
             payload: {
@@ -58,18 +63,20 @@ export const CreateTransferPage: FC = () => {
     };
 
     return (
-        <Flex vertical>
-            <Flex align="center" className={styles.navigation_margin}>
-                <Button type="default" onClick={() => navigate({ to: '/transfers' })}>
-                    <LeftOutlined />
-                    <Typography.Text>Назад</Typography.Text>
-                </Button>
-            </Flex>
-            <Typography.Title>
-                Создать отправку
-            </Typography.Title>
+        <div>
+            <button
+                type="button"
+                className={styles.crumb}
+                onClick={() => navigate({ to: '/transfers' })}
+            >
+                <IconBack aria-hidden />
+                ЖД-отправки
+            </button>
+            <div className={styles.head}>
+                <h2 className={styles.headTitle}>Новая ЖД-отправка</h2>
+            </div>
             <TransferForm
-                form={transferForm}
+                ref={formRef}
                 onFinish={onCreateTransfer}
                 error={error}
                 fileList={fileList}
@@ -77,10 +84,15 @@ export const CreateTransferPage: FC = () => {
                 transporters={transportersData?.items ?? []}
                 receivers={receiversData?.items ?? []}
             />
-            <Flex gap={8}>
-                <Button loading={isPending} type="primary" onClick={() => transferForm.submit()}>Создать</Button>
-                <Button type="default" onClick={() => navigate({ to: '/transfers' })}>Отменить</Button>
-            </Flex>
-        </Flex>
+            <UnsavedChangesBar
+                dirty
+                saving={isPending}
+                message="Новая отправка"
+                resetLabel="Отмена"
+                saveLabel="Создать"
+                onReset={() => navigate({ to: '/transfers' })}
+                onSave={() => formRef.current?.submit()}
+            />
+        </div>
     );
 };

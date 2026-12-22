@@ -1,23 +1,26 @@
-import type { UploadFile } from 'antd';
 import type { FC } from 'react';
 import type { AviaTransferFormValues } from '~api/avia-transfers';
-import { LeftOutlined } from '@ant-design/icons';
 import { useNavigate } from '@tanstack/react-router';
-import { App, Button, Flex, Form, Typography } from 'antd';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { mapAviaTransferFormToPayload, useCreateAviaTransfer } from '~api/avia-transfers';
 import { useReceiversList } from '~api/receivers';
 import { useTransportersList } from '~api/transporters';
-import { AviaTransferForm } from '~components/avia-transfer-form';
+import {
+    AviaTransferForm,
+    type AviaTransferFormFileItem,
+    type AviaTransferFormHandle,
+} from '~components/avia-transfer-form';
+import { UnsavedChangesBar } from '~components/unsaved-changes-bar';
+import { IconBack, useToast } from '~ui';
 import styles from './create-avia-transfer-page.module.css';
 
 export const CreateAviaTransferPage: FC = () => {
     const navigate = useNavigate();
-    const { message } = App.useApp();
+    const toast = useToast();
+    const formRef = useRef<AviaTransferFormHandle>(null);
 
-    const [transferForm] = Form.useForm<AviaTransferFormValues>();
     const [error, setError] = useState<string | null>(null);
-    const [fileList, setFileList] = useState<UploadFile[]>([]);
+    const [fileList, setFileList] = useState<AviaTransferFormFileItem[]>([]);
     const { data: transportersData } = useTransportersList({ type: 'Avia' });
     const { data: receiversData } = useReceiversList();
 
@@ -27,8 +30,8 @@ export const CreateAviaTransferPage: FC = () => {
 
     const handleCreateTransferSuccess = (): void => {
         setError(null);
-        message.success('Отправка авиа успешно создана');
-        navigate({ to: '/avia-transfers' });
+        toast.show('Отправка авиа успешно создана');
+        void navigate({ to: '/avia-transfers' });
     };
 
     const { mutate, isPending } = useCreateAviaTransfer({
@@ -38,8 +41,7 @@ export const CreateAviaTransferPage: FC = () => {
 
     const onCreateTransfer = (transfer: AviaTransferFormValues): void => {
         setError(null);
-        const files = fileList
-            .flatMap(file => (file.originFileObj ? [file.originFileObj as File] : []));
+        const files = fileList.flatMap(file => (file.file ? [file.file] : []));
 
         mutate({
             payload: mapAviaTransferFormToPayload(transfer),
@@ -48,43 +50,36 @@ export const CreateAviaTransferPage: FC = () => {
     };
 
     return (
-        <Flex vertical>
-            <Flex align="center" className={styles.navigation_margin}>
-                <Button type="default" onClick={() => navigate({ to: '/avia-transfers' })}>
-                    <LeftOutlined />
-                    <Typography.Text>Назад</Typography.Text>
-                </Button>
-            </Flex>
-            <Typography.Title>
-                Создать отправку авиа
-            </Typography.Title>
+        <div>
+            <button
+                type="button"
+                className={styles.crumb}
+                onClick={() => navigate({ to: '/avia-transfers' })}
+            >
+                <IconBack aria-hidden />
+                Отправки авиа
+            </button>
+            <div className={styles.head}>
+                <h2 className={styles.headTitle}>Новая авиа-отправка</h2>
+            </div>
             <AviaTransferForm
-                form={transferForm}
+                ref={formRef}
                 onFinish={onCreateTransfer}
                 error={error}
-                initialValues={{
-                    id: 0,
-                    departedAt: null,
-                    invoiceNumber: '',
-                    cargoData: {
-                        cargoSpaces: null,
-                        volume: null,
-                        weight: null,
-                    },
-                    usdRate: null,
-                    cnyRate: null,
-                    transporterId: null,
-                    receiverIds: [],
-                }}
                 fileList={fileList}
                 onFileListChange={setFileList}
                 transporters={transportersData?.items ?? []}
                 receivers={receiversData?.items ?? []}
             />
-            <Flex gap={8}>
-                <Button loading={isPending} type="primary" onClick={() => transferForm.submit()}>Создать</Button>
-                <Button type="default" onClick={() => navigate({ to: '/avia-transfers' })}>Отменить</Button>
-            </Flex>
-        </Flex>
+            <UnsavedChangesBar
+                dirty
+                saving={isPending}
+                message="Новая отправка"
+                resetLabel="Отмена"
+                saveLabel="Создать"
+                onReset={() => navigate({ to: '/avia-transfers' })}
+                onSave={() => formRef.current?.submit()}
+            />
+        </div>
     );
 };

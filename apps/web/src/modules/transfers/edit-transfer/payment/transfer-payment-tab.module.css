@@ -1,0 +1,251 @@
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.kpi {
+    padding: 18px 20px 14px;
+}
+
+.kpi + .kpi {
+    border-left: 1px solid var(--hm-line);
+}
+
+.kpiLabel {
+    font-size: 12px;
+    color: var(--hm-muted);
+    font-weight: 500;
+}
+
+.kpiValue {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-top: 2px;
+}
+
+.kpiOk {
+    color: var(--hm-ok, #1a8a4a);
+}
+
+.kpiBad {
+    color: var(--hm-bad);
+}
+
+.money {
+    font-variant-numeric: tabular-nums;
+}
+
+.progress {
+    height: 6px;
+    background: #efeff2;
+    border-radius: 3px;
+    margin: 0 20px 18px;
+    overflow: hidden;
+}
+
+.progress i {
+    display: block;
+    height: 100%;
+    background: var(--hm-ok, #1a8a4a);
+    border-radius: 3px;
+    transition: width 0.6s var(--hm-spring, ease);
+}
+
+.lockline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--hm-muted);
+    font-weight: 400;
+}
+
+.shareSum {
+    font-weight: 500;
+}
+
+.shareSumBad {
+    color: var(--hm-bad);
+}
+
+.shareAffix {
+    width: 140px;
+    margin-left: auto;
+}
+
+.footerActions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+.mobileFooter {
+    display: none;
+    padding: 0 16px 14px;
+}
+
+@media (max-width: 575px) {
+    .mobileFooter {
+        display: block;
+    }
+}
+
+.deletedRow td {
+    color: var(--hm-faint, #a1a1a6) !important;
+}
+
+.deletedMoney {
+    text-decoration: line-through;
+}
+
+.deletedWhy {
+    color: var(--hm-muted);
+    font-size: 12px;
+    margin-top: 2px;
+    white-space: normal;
+}
+
+.deletedToggle {
+    padding: 10px 16px;
+    border-top: 1px solid var(--hm-line);
+}
+
+.draftAmountRow {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    min-width: 240px;
+}
+
+.draftAffix {
+    flex: 0 0 140px;
+    width: 140px;
+}
+
+.draftFill {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.addedBy {
+    color: var(--hm-muted);
+    font-size: 12px;
+}
+
+.paymentsTbl {
+    table-layout: fixed;
+    width: 100%;
+}
+
+.colDate {
+    width: 148px;
+}
+
+.colAmount {
+    width: 250px;
+}
+
+.colActs {
+    width: 108px;
+}
+
+.colReceiver,
+.colAdded {
+    width: auto;
+}
+
+.actsHead,
+.acts {
+    text-align: right;
+    padding-left: 8px;
+    white-space: nowrap;
+}
+
+:global(.payment-stack-table) td {
+    vertical-align: middle;
+}
+
+.fieldError {
+    font-size: 12px;
+    color: var(--hm-bad);
+    margin-top: 4px;
+}
+
+@media (max-width: 767px) {
+    .kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .kpi + .kpi {
+        border-left: 0;
+        border-top: 1px solid var(--hm-line);
+    }
+}
+
+@media (max-width: 575px) {
+    :global(.payment-stack-table) thead {
+        display: none;
+    }
+
+    :global(.payment-stack-table),
+    :global(.payment-stack-table) tbody,
+    :global(.payment-stack-table) tfoot {
+        display: block;
+    }
+
+    :global(.payment-stack-table) tr {
+        display: block;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--hm-line);
+    }
+
+    :global(.payment-stack-table) tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    :global(.payment-stack-table) tfoot tr {
+        background: #fafafa;
+        border-top: 1px solid var(--hm-line);
+    }
+
+    :global(.payment-stack-table) td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 3px 0;
+        border: 0;
+        background: none !important;
+        text-align: right;
+        white-space: normal;
+    }
+
+    :global(.payment-stack-table) td[data-label]::before {
+        content: attr(data-label);
+        color: var(--hm-muted);
+        font-size: 13px;
+        font-weight: 400;
+        text-align: left;
+    }
+
+    :global(.payment-stack-table) td.title {
+        font-size: 15px;
+        font-weight: 600;
+        padding-bottom: 6px;
+        justify-content: flex-start;
+        text-align: left;
+    }
+
+    :global(.payment-stack-table) td.mHide {
+        display: none;
+    }
+}
