@@ -8,9 +8,9 @@ import { useDelayedSearchQuery } from '~utils/hooks/use-delayed-search-query';
 import { useIsMobile } from '~utils/hooks/use-is-mobile';
 import { formatMoney } from '~utils/lib/format';
 import { formatId } from '~utils/lib/format-id';
+import styles from './avia-transfer-list.module.css';
 import { CargoDataColumn } from './transfer-list-columns/cargo-data-column';
 import { TransferListFilters } from './transfer-list-filters';
-import styles from './avia-transfer-list.module.css';
 
 const MIN_SYMBOLS_TO_FETCH = 3;
 

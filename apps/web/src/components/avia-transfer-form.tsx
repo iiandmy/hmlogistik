@@ -191,8 +191,8 @@ export const AviaTransferForm = forwardRef<AviaTransferFormHandle, Props>(({
     };
 
     useImperativeHandle(ref, () => ({
-        submit: () => handleSubmit(),
-        reset: (next: AviaTransferFormValues) => {
+        submit: (): void => handleSubmit(),
+        reset: (next: AviaTransferFormValues): void => {
             setValues(next);
             setInvoiceTouched(false);
         },

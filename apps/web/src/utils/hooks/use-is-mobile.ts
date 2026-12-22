@@ -12,7 +12,7 @@ export const useIsMobile = (): boolean => {
         const onChange = (): void => setIsMobile(media.matches);
         onChange();
         media.addEventListener('change', onChange);
-        return () => media.removeEventListener('change', onChange);
+        return (): void => media.removeEventListener('change', onChange);
     }, []);
 
     return isMobile;

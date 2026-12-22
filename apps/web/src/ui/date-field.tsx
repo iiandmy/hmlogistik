@@ -1,12 +1,13 @@
+import type { Dayjs } from 'dayjs';
 import type { FC } from 'react';
-import dayjs, { type Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from './button';
+import styles from './date-field.module.css';
 import { IconCal, IconChev } from './icons';
 import { Input } from './input';
-import styles from './date-field.module.css';
 import inputStyles from './input.module.css';
 
 dayjs.extend(customParseFormat);
@@ -81,7 +82,7 @@ export const DateField: FC<Props> = ({
         place();
         window.addEventListener('resize', place);
         window.addEventListener('scroll', place, true);
-        return () => {
+        return (): void => {
             window.removeEventListener('resize', place);
             window.removeEventListener('scroll', place, true);
         };
@@ -105,7 +106,7 @@ export const DateField: FC<Props> = ({
         };
         document.addEventListener('mousedown', onDoc);
         document.addEventListener('keydown', onKey);
-        return () => {
+        return (): void => {
             document.removeEventListener('mousedown', onDoc);
             document.removeEventListener('keydown', onKey);
         };

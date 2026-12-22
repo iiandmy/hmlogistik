@@ -21,7 +21,7 @@ export const DirectoriesPage: FC = () => {
         <div className={styles.page}>
             <h1 className={styles.title}>Справочники</h1>
             <Panel>
-                {DIRECTORY_ITEMS.map(item => {
+                {DIRECTORY_ITEMS.map((item) => {
                     const content = (
                         <>
                             <span className={styles.icon}>{item.icon}</span>

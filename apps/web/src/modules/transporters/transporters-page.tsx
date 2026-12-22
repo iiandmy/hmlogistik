@@ -78,6 +78,12 @@ export const TransportersPage: FC = () => {
         label: receiver.name,
     }));
 
+    const closeDrawer = (): void => {
+        setDrawerMode('closed');
+        setEditing(null);
+        setForm(emptyForm());
+    };
+
     const createMutation = useCreateTransporter({
         onError: () => toast.show('Не удалось создать перевозчика'),
         onSuccess: () => {
@@ -96,12 +102,6 @@ export const TransportersPage: FC = () => {
             },
         },
     );
-
-    const closeDrawer = (): void => {
-        setDrawerMode('closed');
-        setEditing(null);
-        setForm(emptyForm());
-    };
 
     const openCreate = (): void => {
         setEditing(null);
@@ -216,7 +216,7 @@ export const TransportersPage: FC = () => {
     const isSaving = createMutation.isPending || updateMutation.isPending;
     const items = data?.items ?? [];
 
-    const optionsForRule = (index: number) => {
+    const optionsForRule = (index: number): typeof receiverOptions => {
         const selectedElsewhere = new Set(
             form.paymentDelayExceptions
                 .map((rule, i) => (i === index ? null : rule.receiverId))

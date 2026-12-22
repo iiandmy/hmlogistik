@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { createElement } from 'react';
-import { IconBox, IconBook, IconTruck, IconUsers } from '~ui';
+import { IconBook, IconBox, IconTruck, IconUsers } from '~ui';
 
 export interface DirectoryItem {
     key: 'transporters' | 'receivers' | 'cargo';

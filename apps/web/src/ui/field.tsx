@@ -40,4 +40,5 @@ export const FieldGrid: FC<FieldGridProps> = ({ children, className }) => (
     <div className={[styles.grid, className].filter(Boolean).join(' ')}>{children}</div>
 );
 
+// eslint-disable-next-line react-refresh/only-export-components -- shared CSS module for field hints
 export const fieldStyles = styles;

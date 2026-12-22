@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import type { AviaTransferFormValues } from '~api/avia-transfers';
+import type { AviaTransferFormFileItem, AviaTransferFormHandle } from '~components/avia-transfer-form';
 import { useNavigate } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import { mapAviaTransferFormToPayload, useCreateAviaTransfer } from '~api/avia-transfers';
@@ -7,8 +8,7 @@ import { useReceiversList } from '~api/receivers';
 import { useTransportersList } from '~api/transporters';
 import {
     AviaTransferForm,
-    type AviaTransferFormFileItem,
-    type AviaTransferFormHandle,
+
 } from '~components/avia-transfer-form';
 import { UnsavedChangesBar } from '~components/unsaved-changes-bar';
 import { IconBack, useToast } from '~ui';

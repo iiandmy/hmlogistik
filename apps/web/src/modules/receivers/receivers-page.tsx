@@ -98,7 +98,8 @@ export const ReceiversPage: FC = () => {
         const trimmed = name.trim();
         if (editingReceiver) {
             updateMutation.mutate({ name: trimmed });
-        } else {
+        }
+        else {
             createMutation.mutate({ name: trimmed });
         }
     };

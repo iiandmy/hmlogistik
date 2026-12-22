@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, ReactElement, ReactNode, TextareaHTMLAttributes } from 'react';
 import { Children, cloneElement, forwardRef, isValidElement } from 'react';
 import styles from './input.module.css';
 
@@ -52,7 +52,7 @@ export const Affix = ({
     wideSuffix,
     children,
     className,
-}: AffixProps) => {
+}: AffixProps): ReactElement => {
     const child = Children.only(children);
     const sufClass = suffix === undefined
         ? null

@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import type { TransferFormFileItem, TransferFormHandle } from '~components/transfer-form';
 import type { TransferFormValues } from '~utils/types/types';
 import { useNavigate } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
@@ -7,8 +8,7 @@ import { useCreateTransfer } from '~api/transfers';
 import { useTransportersList } from '~api/transporters';
 import {
     TransferForm,
-    type TransferFormFileItem,
-    type TransferFormHandle,
+
 } from '~components/transfer-form';
 import { UnsavedChangesBar } from '~components/unsaved-changes-bar';
 import { IconBack, useToast } from '~ui';

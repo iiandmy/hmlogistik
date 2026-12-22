@@ -65,6 +65,7 @@ export const ToastProvider: FC<{ children: ReactNode }> = ({ children }) => {
     );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook pairs with ToastProvider
 export const useToast = (): ToastApi => {
     const ctx = useContext(ToastContext);
     if (!ctx) {

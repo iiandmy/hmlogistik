@@ -17,13 +17,13 @@ import {
     DateField,
     Field,
     FieldGrid,
+    fieldStyles,
     IconLock,
     IconX,
     Input,
     Panel,
     PanelSection,
     Select,
-    fieldStyles,
     useToast,
 } from '~ui';
 import inputStyles from '~ui/input.module.css';
@@ -200,8 +200,8 @@ export const TransferForm = forwardRef<TransferFormHandle, Props>(({
     };
 
     useImperativeHandle(ref, () => ({
-        submit: () => handleSubmit(),
-        reset: (next: TransferFormValues) => {
+        submit: (): void => handleSubmit(),
+        reset: (next: TransferFormValues): void => {
             setValues(next);
             setContainerTouched(false);
         },

@@ -2,8 +2,8 @@ import type { FC, ReactNode } from 'react';
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from './button';
-import { IconX } from './icons';
 import styles from './drawer.module.css';
+import { IconX } from './icons';
 
 interface Props {
     open: boolean;
@@ -25,7 +25,7 @@ export const Drawer: FC<Props> = ({ open, onClose, title, sub, footer, children 
             }
         };
         document.addEventListener('keydown', onKey);
-        return () => document.removeEventListener('keydown', onKey);
+        return (): void => document.removeEventListener('keydown', onKey);
     }, [open, onClose]);
 
     if (typeof document === 'undefined') {

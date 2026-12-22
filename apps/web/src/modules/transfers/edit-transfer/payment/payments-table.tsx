@@ -13,7 +13,6 @@ import {
     useUpdateTransferPaymentDetails,
 } from '~api/transfer-payment-details';
 import { showUndoToast } from '~components/undo-toast';
-import { formatDate, formatMoney } from '~utils/lib/format';
 import {
     Button,
     DateField,
@@ -23,11 +22,12 @@ import {
     Panel,
     PanelHead,
     Select,
-    Textarea,
     tableStyles,
+    Textarea,
     useToast,
 } from '~ui';
 import inputStyles from '~ui/input.module.css';
+import { formatDate, formatMoney } from '~utils/lib/format';
 import styles from './transfer-payment-tab.module.css';
 
 interface Props {

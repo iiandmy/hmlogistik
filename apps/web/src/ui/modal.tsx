@@ -23,7 +23,7 @@ export const Modal: FC<Props> = ({ open, onClose, title, description, footer, ch
             }
         };
         document.addEventListener('keydown', onKey);
-        return () => document.removeEventListener('keydown', onKey);
+        return (): void => document.removeEventListener('keydown', onKey);
     }, [open, onClose]);
 
     if (typeof document === 'undefined' || !open) {

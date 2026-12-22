@@ -1,5 +1,6 @@
 import type { FC } from 'react';
-import { StatusText, type PaymentStatus } from '~ui';
+import type { PaymentStatus } from '~ui';
+import { StatusText } from '~ui';
 
 export type { PaymentStatus };
 

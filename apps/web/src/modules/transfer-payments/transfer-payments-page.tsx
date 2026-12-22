@@ -406,7 +406,7 @@ export const TransferPaymentsPage: FC = () => {
                                                 >
                                                     <div className={styles.mcardRow}>
                                                         <span className={styles.mcardId}>{who}</span>
-                                                                                        <span className={[styles.money, tableStyles.strong].join(' ')}>
+                                                        <span className={[styles.money, tableStyles.strong].join(' ')}>
                                                             {record.remaining !== null && record.remaining > 0
                                                                 ? `$ ${formatMoney(record.remaining)}`
                                                                 : '$ 0'}

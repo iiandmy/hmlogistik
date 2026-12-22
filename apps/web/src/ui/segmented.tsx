@@ -9,10 +9,10 @@ export interface SegmentedOption<T extends string> {
 }
 
 interface Props<T extends string> {
-    value: T;
-    options: Array<SegmentedOption<T>>;
-    onChange: (value: T) => void;
-    className?: string;
+    'value': T;
+    'options': Array<SegmentedOption<T>>;
+    'onChange': (value: T) => void;
+    'className'?: string;
     'aria-label'?: string;
 }
 

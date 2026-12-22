@@ -31,7 +31,7 @@ interface MultiProps<T extends string | number> extends BaseProps<T> {
 
 type Props<T extends string | number> = SingleProps<T> | MultiProps<T>;
 
-export function Select<T extends string | number>(props: Props<T>): ReactNode {
+export const Select = <T extends string | number>(props: Props<T>): ReactNode => {
     const {
         options,
         placeholder = 'Выберите',
@@ -61,7 +61,7 @@ export function Select<T extends string | number>(props: Props<T>): ReactNode {
         };
         document.addEventListener('mousedown', onDoc);
         document.addEventListener('keydown', onKey);
-        return () => {
+        return (): void => {
             document.removeEventListener('mousedown', onDoc);
             document.removeEventListener('keydown', onKey);
         };
@@ -71,8 +71,8 @@ export function Select<T extends string | number>(props: Props<T>): ReactNode {
     const selectedValues = isMulti
         ? (props as MultiProps<T>).value
         : (props as SingleProps<T>).value != null
-            ? [(props as SingleProps<T>).value as T]
-            : [];
+                ? [(props as SingleProps<T>).value as T]
+                : [];
 
     const selectedOptions = options.filter(option => selectedValues.includes(option.value));
 
@@ -157,7 +157,7 @@ export function Select<T extends string | number>(props: Props<T>): ReactNode {
             </div>
             {open && !disabled && (
                 <div className={styles.pop} id={listId} role="listbox">
-                    {options.map(option => {
+                    {options.map((option) => {
                         const on = selectedValues.includes(option.value);
                         return (
                             <button
@@ -181,4 +181,4 @@ export function Select<T extends string | number>(props: Props<T>): ReactNode {
             )}
         </div>
     );
-}
+};

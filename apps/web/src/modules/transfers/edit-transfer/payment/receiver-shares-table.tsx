@@ -3,7 +3,6 @@ import type { TransferPaymentDetailsDto } from '~api/transfer-payment-details';
 import { useState } from 'react';
 import { useUpdateTransferPaymentDetails } from '~api/transfer-payment-details';
 import { PaymentStatusText } from '~components/payment-status-text';
-import { formatDate, formatMoney } from '~utils/lib/format';
 import {
     Button,
     IconEdit,
@@ -14,6 +13,7 @@ import {
     tableStyles,
     useToast,
 } from '~ui';
+import { formatDate, formatMoney } from '~utils/lib/format';
 import styles from './transfer-payment-tab.module.css';
 
 interface Props {

@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import type { UpdateTransferPayload } from '~api/transfers';
+import type { TransferFormFileItem, TransferFormHandle } from '~components/transfer-form';
 import type { TransferFormValues } from '~utils/types/types';
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { useMemo, useRef, useState } from 'react';
@@ -9,13 +10,12 @@ import { useUpdateTransfer } from '~api/transfers';
 import { useTransportersList } from '~api/transporters';
 import {
     TransferForm,
-    type TransferFormFileItem,
-    type TransferFormHandle,
+
 } from '~components/transfer-form';
 import { UnsavedChangesBar } from '~components/unsaved-changes-bar';
 import { useTransfer } from '~modules/transfers/edit-transfer/hooks/use-transfer';
-import { formatId } from '~utils/lib/format-id';
 import { IconBack, Panel, Segmented, useToast } from '~ui';
+import { formatId } from '~utils/lib/format-id';
 import styles from './edit-transfer-page.module.css';
 import { TransferPaymentTab } from './payment/transfer-payment-tab';
 
