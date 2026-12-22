@@ -6,6 +6,7 @@ export type PaymentStatus = 'paid' | 'overdue' | 'awaiting' | 'noAct' | 'noShare
 interface Props {
     status: PaymentStatus;
     overdueDays?: number | null;
+    className?: string;
 }
 
 const label = (status: PaymentStatus, overdueDays?: number | null): string => {
@@ -23,13 +24,14 @@ const label = (status: PaymentStatus, overdueDays?: number | null): string => {
     }
 };
 
-export const StatusText: FC<Props> = ({ status, overdueDays }) => {
-    const className = [
+export const StatusText: FC<Props> = ({ status, overdueDays, className }) => {
+    const classes = [
         styles.st,
         status === 'paid' ? styles.ok : null,
         status === 'overdue' ? styles.bad : null,
         status === 'noAct' ? styles.mute : null,
+        className,
     ].filter(Boolean).join(' ');
 
-    return <span className={className}>{label(status, overdueDays)}</span>;
+    return <span className={classes}>{label(status, overdueDays)}</span>;
 };

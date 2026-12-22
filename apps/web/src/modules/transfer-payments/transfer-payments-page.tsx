@@ -60,7 +60,11 @@ const DueCell: FC<{ record: TransferPaymentOverviewItemDto }> = ({ record }) => 
                 {record.dueDate ? formatDate(record.dueDate, { short: true }) : '—'}
             </span>
             {record.status === 'overdue' && record.overdueDays !== null && (
-                <StatusText status="overdue" overdueDays={record.overdueDays} />
+                <StatusText
+                    className={styles.dueOverdue}
+                    status="overdue"
+                    overdueDays={record.overdueDays}
+                />
             )}
             {record.delayDays !== null && (
                 <div className={tableStyles.sub}>
